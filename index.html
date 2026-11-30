@@ -4109,7 +4109,7 @@ function setTool(tool){
   updateDistHint();
   renderRelPanel();
   renderPatternPanel();
-  requestDraw();
+  requestDraw(true);
 }
 // A manual tool pick (toolbar click or keyboard shortcut) always clears the
 // "I'm here because Select's Full-edit mode sent me" flag — only that kind
@@ -4368,6 +4368,7 @@ function pushUndo(layer, captureOtherLayers=false){
       extra:JSON.parse(JSON.stringify(l.extra||{})),
       reflectors:JSON.parse(JSON.stringify(l.reflectors||[])),
       annotations:JSON.parse(JSON.stringify(l.annotations||[])),
+      manualLines:JSON.parse(JSON.stringify(l.manualLines||[])),
     })) : null,
     patDraft: captureOtherLayers && state.patDraft ? JSON.parse(JSON.stringify(state.patDraft)) : null,
   });
@@ -4425,7 +4426,10 @@ function undo(){
   if(entry.otherLayers){
     for(const saved of entry.otherLayers){
       const other = getLayer(saved.id);
-      if(other){ other.extra = saved.extra; other.reflectors = saved.reflectors; other.annotations = saved.annotations; }
+      if(other){
+        other.extra = saved.extra; other.reflectors = saved.reflectors; other.annotations = saved.annotations;
+        if(saved.manualLines) other.manualLines = saved.manualLines;
+      }
     }
     state.patDraft = entry.patDraft;
   }
@@ -6331,8 +6335,10 @@ function draw(){
       resolveFixedPositions();
       resolvePairOffsets();
       resolvePickupOffsets();
+      resolvePointHandleRelations();
       resolvePathPatterns();
       resolveAnchoredControlPoints();
+      if(state.tool==='nav' && state.draggingNavPoint && state.draggingNavPoint.moved) renderNavPointPanel();
       solved = true;
     } finally {
       if(!solved) modelDirty = true;
@@ -6683,6 +6689,7 @@ function draw(){
 // ---------------- pointer interaction ----------------
 
 let dragging=false, lastX=0, lastY=0;
+const NAV_POINT_DRAG_THRESHOLD_PX = 4;
 let middlePanActive=false;
 const activePointers = new Map();
 let pinchStartDist=0, pinchStartScale=1, pinchMid=null;
@@ -10074,6 +10081,42 @@ function resolveAllRelations(){
   resolveGroupedAxis('x', 'vertical');
 }
 
+// Patterns and paired points can move after the main relation pass. Refresh
+// point-driven handle relations without moving points that those solvers own.
+function resolvePointHandleRelations(){
+  for(const [axis, relType] of [['y','horizontal'], ['x','vertical']]){
+    for(const refs of buildGroups(relType).values()){
+      const points = refs.filter(ref=>ref.kind==='navPoint');
+      const handles = refs.filter(ref=>ref.kind==='controlPoint');
+      if(points.length!==1 || handles.length!==refs.length-1 || !handles.length) continue;
+      if(handles.some(ref=>getDirectAxisConstraint(ref, axis))) continue;
+      const anchors = groupAnchorValues(axis, refs);
+      const useLocal = !anchors.length && refs.every(ref=>ref.layerId===points[0].layerId);
+      const getPoint = useLocal ? getRelationParticipantLocalPoint : getRelationParticipantWorldPoint;
+      const setPoint = useLocal ? setRelationParticipantLocalPoint : setRelationParticipantWorldPoint;
+      const point = getPoint(points[0]);
+      if(!point) continue;
+      const target = axis==='x' ? point[0] : point[1];
+      for(const ref of handles){
+        if(isRefFixed(ref)) continue;
+        const found = getCurveByRef(ref);
+        const mirror = found && found.curve.__unsplit && findCurveByEndpoints(found.layer, ref.nameB, ref.nameA);
+        if(mirror && mirror.__unsplit){
+          const mirrorRef = {kind:'controlPoint', layerId:ref.layerId, nameA:ref.nameB, nameB:ref.nameA,
+            which:ref.which==='controlPos1' ? 'controlPos2' : 'controlPos1'};
+          if(isRefFixed(mirrorRef) || getDirectAxisConstraint(mirrorRef, 'x') || getDirectAxisConstraint(mirrorRef, 'y')) continue;
+        }
+        const cur = getPoint(ref);
+        if(!cur) continue;
+        const value = axis==='x' ? cur[0] : cur[1];
+        if(Math.abs(value-target)>1e-9){
+          setPoint(ref, axis==='x' ? target : cur[0], axis==='y' ? target : cur[1]);
+        }
+      }
+    }
+  }
+}
+
 function relationsForParticipant(ref){
   return state.relations.filter(rel=>rel.participants.some(p=>relationParticipantEquals(p, ref)));
 }
@@ -12517,6 +12560,61 @@ function constraintChainHitsTarget(constraint, target, depth){
   return false;
 }
 
+function dragAnchorRef(constraint){
+  if(constraint.anchorKind==='navPoint') return {kind:'navPoint', layerId:constraint.anchorLayerId, instanceName:constraint.anchorName};
+  if(constraint.anchorKind==='reflector') return {kind:'reflector', layerId:constraint.anchorLayerId, index:constraint.anchorReflectorIndex};
+  if(constraint.anchorKind==='controlPoint') return {kind:'controlPoint', layerId:constraint.anchorLayerId, nameA:constraint.anchorNameA, nameB:constraint.anchorNameB, which:constraint.anchorWhich};
+  return null;
+}
+function planDimensionDragAxis(ref, axis){
+  const movers = new Map(), visiting = new Set(), completed = new Set();
+  function visit(current){
+    const key = cellKey(current);
+    if(!key || visiting.has(key)) return 'The dimension or relation anchors form a cycle.';
+    if(completed.has(key)) return null;
+    const group = groupRootFor(axis==='x' ? 'vertical' : 'horizontal', current) || [current];
+    const keys = group.map(cellKey);
+    if(keys.some(k=>visiting.has(k))) return 'The dimension or relation anchors form a cycle.';
+    for(const member of group){
+      const layer = getLayer(member.layerId);
+      if(!layer || !layer.visible || !getRelationParticipantWorldPoint(member)) return 'An anchor is missing or on a hidden layer.';
+      if(isRefFixed(member)) return 'An anchor or related object is fixed.';
+      if(group.length>1 && Math.abs(layer.transform.rot)>1e-9) return 'Relations on rotated layers cannot be dragged through a dimension.';
+    }
+    keys.forEach(k=>visiting.add(k));
+    const constrained = group.map(member=>getDirectAxisConstraint(member, axis)).filter(Boolean);
+    if(constrained.length){
+      for(const constraint of constrained){
+        const anchor = dragAnchorRef(constraint);
+        if(!anchor) return 'A dimension is anchored to a scan point or area edge, which cannot be moved this way.';
+        const error = visit(anchor);
+        if(error) return error;
+      }
+    } else {
+      const root = group[0], layer = getLayer(root.layerId);
+      if(root.kind==='navPoint'){
+        const pt = findNavPointByName(layer, root.instanceName);
+        const pattern = findPatternByPointName(layer, root.instanceName);
+        const grid = findGridPatternByPointName(layer, root.instanceName);
+        if(isNavPointPositionLocked(layer, pt) || pt.__rigidGroup || (pattern && pattern.role==='instance') || (grid && grid.role==='cell')){
+          return 'An anchor is locked, grouped, or controlled by a pattern.';
+        }
+      } else if(root.kind==='reflector'){
+        const reflector = layer.reflectors[root.index];
+        if(reflector.__locked || reflector.__rigidGroup) return 'An anchor is locked or grouped.';
+      } else if(root.kind==='controlPoint'){
+        const curve = findCurveByEndpoints(layer, root.nameA, root.nameB);
+        if(curve[root.which==='controlPos1' ? '__cpAnchor1' : '__cpAnchor2']) return 'An anchor is controlled by a path handle constraint.';
+      }
+      movers.set(cellKey(root), root);
+    }
+    keys.forEach(k=>{ visiting.delete(k); completed.add(k); });
+    return null;
+  }
+  const error = visit(ref);
+  return {movers:[...movers.values()], error};
+}
+
 // Moves one area's (reflector OR annotation) edges to satisfy whatever
 // distance constraints are pinned on it -- shared by both loops in
 // resolveAllConstraints below so the actual solving logic exists once.
@@ -14335,6 +14433,7 @@ canvasEl.addEventListener('pointerdown', (e)=>{
       renderCalibratePanel();
     }
   } else if(state.tool==='nav' && layer){
+    let selectionOnly = false;
     const selPath = getSelectedPath();
     let cpHit = (selPath && selPath.layer.id===layer.id) ? findPairControlHandleAt(selPath, sx, sy, 14) : null;
     if(!cpHit){
@@ -14359,13 +14458,14 @@ canvasEl.addEventListener('pointerdown', (e)=>{
     } else if(hit){
       const hitPt = findNavPointByName(layer, hit.instanceName);
       const isFollower = isNavPointPositionLocked(layer, hitPt);
-      if(!isFollower) pushUndo(layer);
-      if(!isFollower){
-        state.draggingNavPoint = {layerId:layer.id, instanceName:hit.instanceName};
-        dragging = true;
-      }
+      const [startWX,startWY] = screenToWorld(sx,sy);
+      const [pointWX,pointWY] = layerToWorld(layer, hitPt.pos.x, hitPt.pos.y);
+      state.draggingNavPoint = {layerId:layer.id, instanceName:hit.instanceName,
+        startX:sx, startY:sy, startWX, startWY, pointWX, pointWY, moved:false};
+      if(!isFollower) dragging = true;
       state.selectedNavPoint = {layerId:layer.id, instanceName:hit.instanceName};
       state.selectedPath = null;
+      selectionOnly = true;
       renderPathPanel();
     } else {
       const curveHit = findCurveAt(layer, sx, sy, 14);
@@ -14414,7 +14514,8 @@ canvasEl.addEventListener('pointerdown', (e)=>{
     }
     renderNavPointPanel();
     renderPathPanel();
-    scheduleAutosave(); requestDraw();
+    if(!selectionOnly) scheduleAutosave();
+    requestDraw(selectionOnly);
   } else if(state.tool==='path' && layer){
     // The dedicated Path tool: a trimmed-down copy of the Nav Pts tool's
     // curve-only interactions (drag handles, select a path, drag between
@@ -14980,11 +15081,63 @@ canvasEl.addEventListener('pointermove', (e)=>{
     renderCalibratePanel();
     requestDraw();
   } else if(state.tool==='nav' && state.draggingNavPoint && layer){
-    const pt = findNavPointByName(layer, state.draggingNavPoint.instanceName);
+    const navDrag = state.draggingNavPoint;
+    const pt = findNavPointByName(layer, navDrag.instanceName);
     if(pt){
+      if(!navDrag.moved && Math.hypot(sx-navDrag.startX, sy-navDrag.startY)<NAV_POINT_DRAG_THRESHOLD_PX) return;
       const oldLX = pt.pos.x, oldLY = pt.pos.y;
-      const [lx,ly] = worldToLayer(layer, wx, wy);
-      pt.pos.x = round3(lx); pt.pos.y = round3(ly);
+      if(pt.__ptConstraints && (pt.__ptConstraints.x || pt.__ptConstraints.y)){
+        const deltas = {x:wx-navDrag.startWX, y:wy-navDrag.startWY};
+        if(!navDrag.axisPlans) navDrag.axisPlans = {};
+        for(const axis of ['x','y']){
+          if(!deltas[axis] || navDrag.axisPlans[axis]) continue;
+          const ref = {kind:'navPoint', layerId:layer.id, instanceName:pt.instanceName};
+          const plan = planDimensionDragAxis(ref, axis);
+          if(plan.error){
+            // alert() blocks the event loop with a modal; showing it while the
+            // pointer is still captured (setPointerCapture on pointerdown) and
+            // the button still down can leave the drag/capture state wedged
+            // depending on where the mouse-up lands relative to the dialog.
+            // End the drag cleanly first, exactly like a normal pointerup
+            // would, so there's nothing left captured by the time the modal
+            // takes focus.
+            state.draggingNavPoint = null;
+            dragging = false;
+            canvasEl.classList.remove('dragging');
+            try{ canvasEl.releasePointerCapture(e.pointerId); }catch(err){}
+            requestDraw();
+            alert('Cannot move this point on the '+axis.toUpperCase()+' axis: '+plan.error);
+            return;
+          }
+          navDrag.axisPlans[axis] = plan.movers.map(mover=>({
+            ref:mover, start:getRelationParticipantWorldPoint(mover)[axis==='x' ? 0 : 1]
+          }));
+        }
+        if(!navDrag.moved){ pushUndo(layer, true); navDrag.moved = true; }
+        for(const axis of ['x','y']){
+          for(const mover of (navDrag.axisPlans[axis] || [])){
+            const current = getRelationParticipantWorldPoint(mover.ref);
+            // A cached mover ref can stop resolving mid-drag (e.g. an undo
+            // while the button is still held replaces the layer's point/
+            // curve data wholesale) -- skip it instead of indexing into null,
+            // same guard resolveGroupedAxis/resolvePointHandleRelations use.
+            if(!current) continue;
+            if(axis==='x') current[0] = mover.start+deltas.x;
+            else current[1] = mover.start+deltas.y;
+            setRelationParticipantWorldPoint(mover.ref, current[0], current[1]);
+          }
+        }
+        requestDraw();
+        return;
+      }
+      const [currentWX,currentWY] = layerToWorld(layer, oldLX, oldLY);
+      const targetWX = pt.__ptConstraints && pt.__ptConstraints.x ? currentWX : navDrag.pointWX + wx-navDrag.startWX;
+      const targetWY = pt.__ptConstraints && pt.__ptConstraints.y ? currentWY : navDrag.pointWY + wy-navDrag.startWY;
+      const [lx,ly] = worldToLayer(layer, targetWX, targetWY);
+      const newLX = round3(lx), newLY = round3(ly);
+      if(!navDrag.moved && newLX===oldLX && newLY===oldLY) return;
+      if(!navDrag.moved){ pushUndo(layer); navDrag.moved = true; }
+      pt.pos.x = newLX; pt.pos.y = newLY;
       syncCurvesForPoint(layer, pt.instanceName, oldLX, oldLY);
       renderNavPointPanel();
       requestDraw();
@@ -15301,9 +15454,11 @@ function endPointer(e){
     state.newPathFrom = null;
     state.tempLine = null;
   }
+  const navPointSelectionOnly = state.tool==='nav' && state.draggingNavPoint && !state.draggingNavPoint.moved;
   if(state.tool==='nav' && state.draggingNavPoint){
+    const moved = state.draggingNavPoint.moved;
     state.draggingNavPoint = null;
-    scheduleAutosave();
+    if(moved) scheduleAutosave();
   }
   if((state.tool==='nav' || state.tool==='path') && state.draggingControlPoint){
     const {layerId, nameA, nameB, curveDir, which} = state.draggingControlPoint;
@@ -15406,7 +15561,7 @@ function endPointer(e){
 
   if(activePointers.size===0){ dragging=false; canvasEl.classList.remove('dragging'); rotateStart=null; }
   else if(activePointers.size===1){ const [p]=activePointers.values(); lastX=p.x; lastY=p.y; }
-  requestDraw();
+  requestDraw(!!navPointSelectionOnly);
 }
 canvasEl.addEventListener('mousedown', (e)=>{ if(e.button===1) e.preventDefault(); });
 canvasEl.addEventListener('auxclick', (e)=>{ if(e.button===1) e.preventDefault(); });
