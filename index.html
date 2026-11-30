@@ -855,6 +855,15 @@
           <button class="btn" id="btnUnpairStation" style="width:100%; margin-top:4px;">Unpair</button>
         </div>
       </div>
+      <div class="tool-options" id="opts-area" hidden>
+        <div class="row" style="gap:8px;">
+          <span style="width:70px;">New area</span>
+          <div class="shape-toggle">
+            <button type="button" class="shape-btn active" id="newAreaTypeReflector" title="Reflector Area">Reflector</button>
+            <button type="button" class="shape-btn" id="newAreaTypeShielded" title="Shielded Area: laser readings inside it are ignored">Shielded</button>
+          </div>
+        </div>
+      </div>
       <div class="tool-options" id="opts-path" hidden>
         <div class="tool-hint" id="pathToolHint" style="margin-top:0;">Drag from one nav point to another to add a path with these settings. Click an existing path to select/edit it, or drag its handles to reshape it.</div>
         <div class="row" style="gap:8px; margin-top:8px;">
@@ -981,6 +990,16 @@
       <div class="stat-line"><span>Group</span><b id="areaGroupLabel" class="mono"></b></div>
       <div class="stat-line"><span>Rectangles</span><b id="areaCount" class="mono"></b></div>
       <div class="field-row"><label for="areaName">Name</label><input type="text" id="areaName" class="mono"></div>
+      <div class="field-row"><label for="areaType">Type</label>
+        <select id="areaType" style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font-size:13px;">
+          <option value="ReflectorArea">Reflector Area</option>
+          <option value="AreaShielded">Shielded Area</option>
+        </select>
+      </div>
+      <div id="areaShieldFields" hidden>
+        <label class="check-inline" style="margin-bottom:6px;"><input type="checkbox" id="areaShieldLaser"> Shield laser</label>
+        <label class="check-inline" style="margin-bottom:10px;"><input type="checkbox" id="areaShieldVirtualLaser"> Shield virtual laser</label>
+      </div>
       <div class="field-row"><label for="areaX">X (m)</label><input type="number" id="areaX" step="0.01"></div>
       <div class="field-row"><label for="areaY">Y (m)</label><input type="number" id="areaY" step="0.01"></div>
       <div class="field-row">
@@ -1059,7 +1078,7 @@
       <button class="tool-btn" data-tool="measure" title="Measure distance (M)"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="9" width="20" height="6" rx="1"></rect><path d="M6 9v3M10 9v3M14 9v3M18 9v3"></path></svg><span class="tool-btn-label">Ruler (M)</span></button>
       <button class="tool-btn" data-tool="nav" title="Add / move nav points, drag curve handles. Shift-drag from one nav point to another to add a path between them (N)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="9" width="13" height="8" rx="2.5" stroke="currentColor" stroke-width="1"></rect><path d="M17 10.5 21 12.5 17 14.5Z"></path></svg><span class="tool-btn-label">Nav Pts (N)</span></button>
       <button class="tool-btn" data-tool="path" title="Dedicated path tool: drag between nav points to connect them (no Shift needed), click a path to select/edit it (J)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="19" r="2.4" fill="currentColor" stroke="none"></circle><circle cx="19" cy="5" r="2.4" fill="currentColor" stroke="none"></circle><path d="M6.5 17.5 Q12 12 17.5 6.5"></path></svg><span class="tool-btn-label">Path (J)</span></button>
-      <button class="tool-btn" data-tool="area" title="Draw / reshape / rotate reflector areas (A)"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 21 9.5 17.8 20 6.2 20 3 9.5Z"></path></svg><span class="tool-btn-label">Area (A)</span></button>
+      <button class="tool-btn" data-tool="area" title="Draw / reshape / rotate reflector and shielded areas (A)"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 21 9.5 17.8 20 6.2 20 3 9.5Z"></path></svg><span class="tool-btn-label">Area (A)</span></button>
     </div>
   </div>
   <div class="sep"></div>
@@ -1119,7 +1138,7 @@
         <label class="show-row" title="Scan points"><input type="checkbox" id="showScan" checked><span class="show-swatch" style="--sw:#7fe9c9;"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="currentColor"></circle></svg></span><span class="show-row-label">Scan points</span></label>
         <label class="show-row" title="RSSI samples"><input type="checkbox" id="showRssi" checked><span class="show-swatch" style="--sw:#f2c14e;"><svg viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" fill="currentColor"></rect></svg></span><span class="show-row-label">RSSI samples</span></label>
         <label class="show-row" title="Reflectors"><input type="checkbox" id="showReflector" checked><span class="show-swatch" style="--sw:#ff6a4a;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="7"></circle></svg></span><span class="show-row-label">Reflectors</span></label>
-        <label class="show-row" title="Reflector areas"><input type="checkbox" id="showAreas" checked><span class="show-swatch" style="--sw:#ff5500;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="14" height="14" rx="1.5"></rect></svg></span><span class="show-row-label">Reflector areas</span></label>
+        <label class="show-row" title="Reflector and Shielded areas"><input type="checkbox" id="showAreas" checked><span class="show-swatch" style="--sw:#ff5500;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="5" y="5" width="14" height="14" rx="1.5"></rect></svg></span><span class="show-row-label">Areas</span></label>
         <label class="show-row" title="Dimensions"><input type="checkbox" id="showAreaDims" checked><span class="show-swatch" style="--sw:#ffb347;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 12h16M5 8l-1 4 1 4M19 8l1 4-1 4"></path></svg></span><span class="show-row-label">Dimensions</span></label>
         <label class="show-row" title="Relations"><input type="checkbox" id="showRelations" checked><span class="show-swatch" style="--sw:#3fd0ff;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="8" cy="12" r="4"></circle><circle cx="16" cy="12" r="4"></circle></svg></span><span class="show-row-label">Relations</span></label>
         <label class="show-row" title="Patterns"><input type="checkbox" id="showPatterns" checked><span class="show-swatch" style="--sw:#3fd0ff;"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect></svg></span><span class="show-row-label">Patterns</span></label>
@@ -3644,7 +3663,79 @@ function renderAreaMeta(area){
   if(document.activeElement !== descInput) descInput.value = area.desc ? b64DecodeUtf8(area.desc) : '';
   if(document.activeElement !== strokeInput) strokeInput.value = decodeQColorHex(attr.colorPen, '#ff5500');
   if(document.activeElement !== fillInput) fillInput.value = decodeQColorHex(attr.colorBrush, '#ff5500');
+  const typeSel = document.getElementById('areaType');
+  const className = area.className || 'ReflectorArea';
+  let unknownOpt = typeSel.querySelector('option[data-unknown]');
+  if(!AREA_TYPE_DEFAULTS[className]){
+    if(!unknownOpt){ unknownOpt = document.createElement('option'); unknownOpt.setAttribute('data-unknown',''); typeSel.appendChild(unknownOpt); }
+    unknownOpt.value = className;
+    unknownOpt.textContent = className+' (unrecognized)';
+  } else if(unknownOpt){
+    unknownOpt.remove();
+  }
+  typeSel.value = className;
+  document.getElementById('areaShieldFields').hidden = className!=='AreaShielded';
+  document.getElementById('areaShieldLaser').checked = getAreaBoolProp(area, 'ShieldLaser');
+  document.getElementById('areaShieldVirtualLaser').checked = getAreaBoolProp(area, 'ShieldVirtualLaser');
 }
+
+// RoboShop's own defaults per area className, read off real exports
+// (Features/Shielded Area/example.smap for AreaShielded).
+const AREA_TYPE_DEFAULTS = {
+  ReflectorArea:{colorPen:4294901760, colorBrush:4294923520},
+  AreaShielded:{colorPen:4278190250, colorBrush:4278190250},
+};
+const SHIELD_PROP_KEYS = ['ShieldLaser', 'ShieldVirtualLaser', 'TextFontSize'];
+function shieldedAreaProps(){
+  return [boolProp('ShieldLaser', true), boolProp('ShieldVirtualLaser', true),
+    {key:'TextFontSize', type:'int32', value:btoa('9'), int32Value:9}];
+}
+function getAreaBoolProp(area, key){
+  const p = (area.property||[]).find(p=>p && p.key===key);
+  return !!(p && p.boolValue);
+}
+function setAreaBoolProp(area, key, val){
+  if(!Array.isArray(area.property)) area.property = [];
+  const idx = area.property.findIndex(p=>p && p.key===key);
+  if(idx>=0) area.property[idx] = boolProp(key, val); else area.property.push(boolProp(key, val));
+}
+function applyAreaTypeChange(area, newType){
+  const oldType = area.className || 'ReflectorArea';
+  if(oldType===newType || !AREA_TYPE_DEFAULTS[newType]) return;
+  area.property = (area.property||[]).filter(p=>!(p && SHIELD_PROP_KEYS.includes(p.key)));
+  if(newType==='AreaShielded') area.property.push(...shieldedAreaProps());
+  // Follow the new type's colors only if the area still wears the old
+  // type's defaults -- a color the user picked by hand is left alone.
+  if(!area.attribute) area.attribute = {};
+  const oldDef = AREA_TYPE_DEFAULTS[oldType], newDef = AREA_TYPE_DEFAULTS[newType];
+  for(const k of ['colorPen', 'colorBrush']){
+    if(area.attribute[k]==null || (oldDef && area.attribute[k]===oldDef[k])) area.attribute[k] = newDef[k];
+  }
+  area.className = newType;
+}
+document.getElementById('areaType').addEventListener('change', (e)=>{
+  const found = getPrimarySelectedArea();
+  if(!found) return;
+  pushUndo(found.layer);
+  applyAreaTypeChange(found.area, e.target.value);
+  renderAreaPanel(); scheduleAutosave(); requestDraw();
+});
+for(const [id, key] of [['areaShieldLaser','ShieldLaser'], ['areaShieldVirtualLaser','ShieldVirtualLaser']]){
+  document.getElementById(id).addEventListener('change', (e)=>{
+    const found = getPrimarySelectedArea();
+    if(!found) return;
+    pushUndo(found.layer);
+    setAreaBoolProp(found.area, key, e.target.checked);
+    scheduleAutosave();
+  });
+}
+function setNewAreaType(type){
+  state.newAreaType = type;
+  document.getElementById('newAreaTypeReflector').classList.toggle('active', type==='ReflectorArea');
+  document.getElementById('newAreaTypeShielded').classList.toggle('active', type==='AreaShielded');
+}
+document.getElementById('newAreaTypeReflector').addEventListener('click', ()=>setNewAreaType('ReflectorArea'));
+document.getElementById('newAreaTypeShielded').addEventListener('click', ()=>setNewAreaType('AreaShielded'));
 
 function getPrimarySelectedArea(){
   if(!state.selectedArea || state.selectedArea.areaIndex==null) return null;
@@ -4022,6 +4113,7 @@ const optsAlign = document.getElementById('opts-align');
 const optsCalibrateImage = document.getElementById('opts-calibrateImage');
 const optsDist = document.getElementById('opts-dist');
 const optsConstraints = document.getElementById('opts-constraints');
+const optsArea = document.getElementById('opts-area');
 const optsPattern = document.getElementById('opts-pattern');
 const optsNav = document.getElementById('opts-nav');
 const optsPath = document.getElementById('opts-path');
@@ -4031,7 +4123,7 @@ const toolStatus = document.getElementById('toolStatus');
 const noLayerBanner = document.getElementById('noLayerBanner');
 const canvasEl = document.getElementById('canvas');
 
-const TOOL_LABELS = { select:'Select', pan:'Pan tool', move:'Move layer', rotate:'Rotate layer', erase:'Erase', draw:'Draw wall line', reflector:'Add reflector', boxerase:'Box erase', boxsplit:'Split to layer', measure:'Ruler', nav:'Nav points', path:'Path', area:'Reflector area', align:'Align to line', calibrateImage:'Calibrate image scale', dist:'Dimension', constraints:'Constrain', pattern:'Linear pattern', annotate:'Annotate' };
+const TOOL_LABELS = { select:'Select', pan:'Pan tool', move:'Move layer', rotate:'Rotate layer', erase:'Erase', draw:'Draw wall line', reflector:'Add reflector', boxerase:'Box erase', boxsplit:'Split to layer', measure:'Ruler', nav:'Nav points', path:'Path', area:'Area', align:'Align to line', calibrateImage:'Calibrate image scale', dist:'Dimension', constraints:'Constrain', pattern:'Linear pattern', annotate:'Annotate' };
 const TOOL_NEEDS_LAYER = { select:true, move:true, rotate:true, erase:true, draw:true, reflector:true, boxerase:true, boxsplit:true, pan:false, measure:false, nav:true, path:true, area:true, align:true, calibrateImage:true, dist:false, constraints:false, pattern:true, annotate:true };
 
 function updateToolStatus(){
@@ -4093,6 +4185,7 @@ function setTool(tool){
   optsConstraints.hidden = tool!=='constraints';
   optsPattern.hidden = tool!=='pattern';
   optsNav.hidden = tool!=='nav';
+  optsArea.hidden = tool!=='area';
   optsPath.hidden = !(tool==='nav' || tool==='path');
   optsAnnotate.hidden = tool!=='annotate';
   if(tool==='annotate') renderAnnotationsPanel();
@@ -4588,6 +4681,17 @@ function decodeQColor(intVal, alpha){
   const a = alpha!=null ? alpha : ((intVal>>>24)&0xff)/255;
   return 'rgba('+r+','+g+','+b+','+a.toFixed(3)+')';
 }
+// Display-only: a very dark area color (RoboShop's Shielded Area default is
+// #0000AA) all but disappears on the dark canvas, so it's drawn blended
+// halfway to white there. The stored color is never changed.
+function areaDisplayColor(intVal, alpha){
+  if(typeof intVal !== 'number') return null;
+  let r = (intVal>>>16)&0xff, g = (intVal>>>8)&0xff, b = intVal&0xff;
+  if(!state.printFriendly && (0.2126*r + 0.7152*g + 0.0722*b)/255 < 0.25){
+    r = Math.round(r+(255-r)*0.5); g = Math.round(g+(255-g)*0.5); b = Math.round(b+(255-b)*0.5);
+  }
+  return 'rgba('+r+','+g+','+b+','+alpha.toFixed(3)+')';
+}
 function decodeQColorHex(intVal, fallbackHex){
   if(typeof intVal !== 'number') return fallbackHex;
   const r = (intVal>>>16)&0xff, g = (intVal>>>8)&0xff, b = intVal&0xff;
@@ -4615,8 +4719,8 @@ function drawReflectorAreas(layer, pal){
     if(!Array.isArray(posGroup) || posGroup.length<2) return;
     const isSelected = editing && state.selectedArea && state.selectedArea.layerId===layer.id && state.selectedArea.groupId===area.__group;
     const attr = area.attribute || {};
-    const fill = decodeQColor(attr.colorBrush, 0.22) || 'rgba(255,106,74,0.18)';
-    const stroke = decodeQColor(attr.colorPen, 0.9) || pal.reflector;
+    const fill = areaDisplayColor(attr.colorBrush, 0.22) || 'rgba(255,106,74,0.18)';
+    const stroke = areaDisplayColor(attr.colorPen, 0.9) || pal.reflector;
     const screenPts = posGroup.map(p=>{
       const [wx,wy] = layerToWorld(layer, p.x, p.y);
       return worldToScreen(wx,wy);
@@ -4631,7 +4735,7 @@ function drawReflectorAreas(layer, pal){
     if(area.instanceName){
       ctx.font = 'bold 11px "IBM Plex Mono", ui-monospace, monospace';
       ctx.fillStyle = stroke;
-      ctx.fillText('Area '+area.instanceName, screenPts[0][0]+6, screenPts[0][1]-6);
+      ctx.fillText((area.className==='AreaShielded' ? 'Shielded ' : 'Area ')+area.instanceName, screenPts[0][0]+6, screenPts[0][1]-6);
     }
     const isPrimarySelected = isSelected && state.selectedArea.areaIndex===ai;
     if(editing && isPrimarySelected){
@@ -6567,8 +6671,9 @@ function draw(){
     const [sx2,sy2] = worldToScreen(x2,y2);
     const rx = Math.min(sx1,sx2), ry = Math.min(sy1,sy2);
     const rw = Math.abs(sx2-sx1), rh = Math.abs(sy2-sy1);
-    ctx.fillStyle = 'rgba(255,85,0,0.18)';
-    ctx.strokeStyle = '#ff5500';
+    const draftDef = AREA_TYPE_DEFAULTS[state.newAreaType] || AREA_TYPE_DEFAULTS.ReflectorArea;
+    ctx.fillStyle = areaDisplayColor(draftDef.colorBrush, 0.18);
+    ctx.strokeStyle = areaDisplayColor(draftDef.colorPen, 1);
     ctx.lineWidth = 1.5;
     ctx.setLineDash([6,4]);
     ctx.fillRect(rx,ry,rw,rh);
@@ -15508,9 +15613,11 @@ function endPointer(e){
           if(!layer.extra) layer.extra = {};
           if(!Array.isArray(layer.extra.advancedAreaList)) layer.extra.advancedAreaList = [];
           const gid = nextGroupId(layer);
+          const newAreaType = state.newAreaType || 'ReflectorArea';
           const newArea = {
-            className:'ReflectorArea', instanceName:generateAreaName(layer), posGroup,
-            dir:localRot, property:[], attribute:{colorPen:4294901760, colorBrush:4294923520}, __group:gid,
+            className:newAreaType, instanceName:generateAreaName(layer), posGroup,
+            dir:localRot, property: newAreaType==='AreaShielded' ? shieldedAreaProps() : [],
+            attribute:{...AREA_TYPE_DEFAULTS[newAreaType]}, __group:gid,
           };
           layer.extra.advancedAreaList.push(newArea);
           state.selectedArea = {layerId:layer.id, groupId:gid, areaIndex:layer.extra.advancedAreaList.length-1};
@@ -15798,7 +15905,7 @@ document.addEventListener('keyup', (e)=>{
 const ACTION_LABELS = {
   select:'Select', pan:'Pan', move:'Move layer', rotate:'Rotate layer', erase:'Erase', draw:'Draw wall line',
   reflector:'Add reflector', boxerase:'Box erase', boxsplit:'Split to layer', measure:'Ruler', nav:'Nav points', path:'Path',
-  area:'Reflector area', align:'Align to line', dist:'Dimension', constraints:'Constrain',
+  area:'Area', align:'Align to line', dist:'Dimension', constraints:'Constrain',
   pattern:'Linear pattern', annotate:'Annotate', fitView:'Fit view',
   relHorizontal:'Relation: Horizontal (in Constrain)',
   relVertical:'Relation: Vertical (in Constrain)',
