@@ -6426,22 +6426,28 @@ function drawGridPatterns(){
   }
 }
 
+// Every solver pass, in dependency order. draw() and the .smap export both
+// call this, so an export always writes exactly what's on screen.
+function resolveModel(){
+  resolveAllConstraints();
+  resolveAllRelations();
+  resolveAllPatterns();
+  resolveAllGridPatterns();
+  resolveRdsLocationPositions();
+  resolveFixedPositions();
+  resolvePairOffsets();
+  resolvePickupOffsets();
+  resolvePointHandleRelations();
+  resolvePathPatterns();
+  resolveAnchoredControlPoints();
+}
+
 function draw(){
   if(modelDirty){
     modelDirty = false;
     let solved = false;
     try {
-      resolveAllConstraints();
-      resolveAllRelations();
-      resolveAllPatterns();
-      resolveAllGridPatterns();
-      resolveRdsLocationPositions();
-      resolveFixedPositions();
-      resolvePairOffsets();
-      resolvePickupOffsets();
-      resolvePointHandleRelations();
-      resolvePathPatterns();
-      resolveAnchoredControlPoints();
+      resolveModel();
       if(state.tool==='nav' && state.draggingNavPoint && state.draggingNavPoint.moved) renderNavPointPanel();
       solved = true;
     } finally {
@@ -16175,11 +16181,7 @@ function dedupeMergedPointNames(extra, usedNames){
   }
 }
 function buildSmapFromLayers(layers, mapName){
-  resolveAllConstraints();
-  resolveAllRelations();
-  resolveAllPatterns();
-  resolveAllGridPatterns();
-  resolveRdsLocationPositions();
+  resolveModel();
   const normalPosList = [], rssiPosList = [], reflectorPosList = [];
   const mergedExtra = {};
   const mergedPointNames = new Set();
