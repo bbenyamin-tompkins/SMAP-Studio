@@ -10936,19 +10936,46 @@ function createPickupSecondPath(layer, lmNearName, lmFarName, nearHandle, farHan
   if(!Array.isArray(layer.extra.advancedCurveList)) layer.extra.advancedCurveList = [];
   layer.extra.advancedCurveList.push(curve);
   resolveAnchoredControlPointsForCurve(layer, curve);
+  addPickupFarForwardLeg(layer, curve);
 }
-// Brings a Station/Pickup leg saved under the old bidirectional AP->LM
+// A Pickup's near LM <-> far LM leg is two-way: the far->near leg above
+// reverses in (Direction 1) and this near->far twin drives back out forward
+// (Direction 0). The two are a linked pair (__unsplit) with mirrored handle
+// anchors, so they always share one shape. (The AP <-> near LM leg stays
+// one-way.)
+function addPickupFarForwardLeg(layer, backward){
+  const forward = createMirroredPath(layer, backward);
+  setIntProperty(forward, 'direction', 0);
+  if(backward.__cpAnchor2) forward.__cpAnchor1 = {...backward.__cpAnchor2};
+  if(backward.__cpAnchor1) forward.__cpAnchor2 = {...backward.__cpAnchor1};
+  forward.__unsplit = true;
+  backward.__unsplit = true;
+  resolveAnchoredControlPointsForCurve(layer, forward);
+  return forward;
+}
+// Brings a project saved while the far leg was one-way in line, once per
+// Pickup: adds the missing near->far leg, then marks the Pickup twoWay so a
+// leg the user deletes on purpose later isn't recreated on every load.
+function migratePickupFarLeg(layer, apPt){
+  if(apPt.__pickupFar.twoWay) return;
+  const nearName = apPt.__pairedLM.name, farName = apPt.__pickupFar.name;
+  const forward = findCurveByEndpoints(layer, nearName, farName);
+  const backward = findCurveByEndpoints(layer, farName, nearName);
+  if(backward && !forward) addPickupFarForwardLeg(layer, backward);
+  apPt.__pickupFar.twoWay = true;
+}
+// Brings a Station's AP<->LM leg saved under the old bidirectional AP->LM
 // (forward, Direction 0) / LM->AP (backward, Direction 1) convention in
-// line with the corrected one-way-inward convention createStationPaths and
-// createPickupSecondPath now create by default (see bugs/pickup/new_cov.smap,
-// a real exported route): drops the unused forward leg and forces whatever
-// leg remains to Direction 1 (Backward), matching a freshly-created
-// Station/Pickup. aName/bName are the forward leg's own start/end -- for a
-// Station that's (AP, LM); for a Pickup's second leg it's (near LM, far LM).
+// line with the one-way-inward convention createStationPaths creates by
+// default (see bugs/pickup/new_cov.smap, a real exported route): drops the
+// unused forward leg and forces whatever leg remains to Direction 1
+// (Backward), matching a freshly-created Station. aName/bName are the
+// forward leg's own start/end (AP, LM). A Pickup's near<->far leg is
+// two-way instead and goes through migratePickupFarLeg.
 // If only the old forward leg survives (its backward partner was deleted by
 // hand), the backward leg is recreated mirroring the forward leg's shape
-// rather than dropped outright, so the Station/Pickup doesn't end up with
-// no path at all.
+// rather than dropped outright, so the Station doesn't end up with no path
+// at all.
 function migrateStationPickupLeg(layer, aName, bName){
   const forward = findCurveByEndpoints(layer, aName, bName);
   const backward = findCurveByEndpoints(layer, bName, aName);
@@ -10968,7 +10995,7 @@ function migrateStationPickupLegs(layer){
   const pts = (layer.extra && layer.extra.advancedPointList) || [];
   for(const pt of pts){
     if(isStationDriver(pt)) migrateStationPickupLeg(layer, pt.instanceName, pt.__pairedLM.name);
-    if(isPickupAp(pt)) migrateStationPickupLeg(layer, pt.__pairedLM.name, pt.__pickupFar.name);
+    if(isPickupAp(pt)) migratePickupFarLeg(layer, pt);
   }
 }
 // Adds the far LM to an existing Station, turning it into a Pickup. No-op if
@@ -10992,7 +11019,7 @@ function promoteToPickup(layer, apPt, alongOverride, perpOverride, nearHandleOve
   if(!layer.extra) layer.extra = {};
   if(!Array.isArray(layer.extra.advancedPointList)) layer.extra.advancedPointList = [];
   layer.extra.advancedPointList.push({className:'LocationMark', instanceName:lmFarName, pos:{x:round3(farLx), y:round3(farLy)}, dir:lmNear.dir+headingOffset, ignoreDir:lmNear.ignoreDir, property:[], __pickupNear:lmNear.instanceName});
-  apPt.__pickupFar = {name:lmFarName, along, perp, headingOffset};
+  apPt.__pickupFar = {name:lmFarName, along, perp, headingOffset, twoWay:true};
   createPickupSecondPath(layer, lmNear.instanceName, lmFarName, nearHandle, farHandle);
 }
 // Strips the far LM back off, leaving a plain Station behind. Non-destructive
