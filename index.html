@@ -140,12 +140,18 @@
   .section.collapsed > *:not(.section-title){display:none !important;}
 
   /* ---------- layers list ---------- */
-  #layersList{display:flex; flex-direction:column; gap:3px; max-height:220px; overflow-y:auto;}
+  #layersList{display:flex; flex-direction:column; gap:3px; max-height:60vh; overflow-y:auto;}
   .layer-row{
-    display:flex; align-items:center; gap:7px;
+    display:flex; flex-direction:column; gap:3px;
     padding:6px 7px; border-radius:6px; cursor:pointer;
     border:1px solid transparent;
   }
+  .layer-line{display:flex; align-items:center; gap:7px;}
+  .layer-strip{display:flex; align-items:center; gap:2px; margin-left:18px;}
+  .layer-mini-btn.on{background:var(--line); color:var(--ink);}
+  .layer-detail{margin-top:6px; padding-top:9px; border-top:1px dashed var(--line); cursor:default;}
+  .layer-detail .stat-line{gap:10px;}
+  .layer-detail .stat-line b{text-align:right; overflow-wrap:anywhere;}
   .layer-row:hover{background:var(--panel-2);}
   .layer-row.active{background:var(--panel-2); border-color:var(--accent);}
   .layer-row input[type="checkbox"]{accent-color:var(--accent); width:14px; height:14px; cursor:pointer; flex:0 0 auto;}
@@ -484,8 +490,7 @@
       <div class="empty-hint" id="emptyHint">No layers yet. Click <b>+ Add Layer(s)</b> to load one or more .smap files, or <b>+ Add Background Image</b> to import a PNG/JPG/PDF site drawing to compare against — each becomes its own layer you can move, rotate, and edit independently.</div>
     </div>
 
-    <div class="section" id="detailSection" hidden>
-      <div class="section-title" data-key="detail"><span>Selected layer</span><span class="chev">▾</span></div>
+    <div class="layer-detail" id="detailSection" hidden>
       <div class="stat-line" id="detFileRow"><span>Source</span><b id="detFile" class="mono"></b></div>
       <div class="stat-line" id="detPointsRow"><span>Scan pts</span><b id="detPoints" class="mono"></b></div>
       <div class="stat-line" id="detRssiRow"><span>RSSI pts</span><b id="detRssi" class="mono"></b></div>
@@ -1487,6 +1492,10 @@
       <button id="btnConflictKeepOld">Keep old</button>
       <button id="btnConflictUseNew">Use new</button>
     </div>
+    <div class="restore-banner" id="autosaveWarnBanner" hidden style="top:auto; bottom:44px; background:var(--danger); color:var(--danger-ink);">
+      <span id="autosaveWarnText"></span>
+      <button id="btnAutosaveWarnOk">OK</button>
+    </div>
   </main>
   </div>
 </div>
@@ -2077,13 +2086,39 @@ function renderLayersList(){
       return btn;
     })() : null;
 
-    row.append(vis, swatch, name, renameBtn, upBtn, downBtn, ...(mergeBtn ? [mergeBtn] : []), ...(rdsBtn ? [rdsBtn] : []), delBtn);
+    // The layer's details (what used to be the "Selected layer" section)
+    // open under the ACTIVE layer's row; this toggles them, making this
+    // layer active first if it isn't already.
+    const isActive = layer.id===state.activeLayerId;
+    const detailOpen = isActive && state.layerDetailOpen;
+    const detailBtn = document.createElement('button');
+    detailBtn.className = 'layer-mini-btn' + (detailOpen ? ' on' : ''); detailBtn.textContent='⚙';
+    detailBtn.title = detailOpen ? 'Hide layer details' : 'Layer details (position, rotation, export)…';
+    detailBtn.addEventListener('click', e=>{
+      e.stopPropagation();
+      state.layerDetailOpen = !detailOpen;
+      state.activeLayerId = layer.id;
+      renderLayersList(); renderDetailPanel(); updateToolStatus(); renderNavPointPanel(); renderPathPanel(); renderAreaPanel(); requestDraw();
+    });
+
+    const line = document.createElement('div');
+    line.className = 'layer-line';
+    line.append(vis, swatch, name);
+    const strip = document.createElement('div');
+    strip.className = 'layer-strip';
+    strip.append(renameBtn, detailBtn, upBtn, downBtn, ...(mergeBtn ? [mergeBtn] : []), ...(rdsBtn ? [rdsBtn] : []), delBtn);
+    row.append(line, strip);
+    if(detailOpen) row.appendChild(detailSection);
     row.addEventListener('click', ()=>{ state.activeLayerId = layer.id; renderLayersList(); renderDetailPanel(); updateToolStatus(); renderNavPointPanel(); renderPathPanel(); renderAreaPanel(); requestDraw(); });
     layersListEl.appendChild(row);
   }
+  // Closed (or no active layer): keep the panel in the document, hidden,
+  // since renderDetailPanel looks some of its fields up by id.
+  if(!detailSection.isConnected) layersListEl.after(detailSection);
 }
 
 const detailSection = document.getElementById('detailSection');
+detailSection.addEventListener('click', e=>e.stopPropagation());
 const fX = document.getElementById('fX'), fY = document.getElementById('fY'), fRot = document.getElementById('fRot');
 
 const hiddenLayerHint = document.getElementById('hiddenLayerHint');
@@ -2103,7 +2138,7 @@ const btnCalibrateImageRef = document.getElementById('btnCalibrateImage');
 
 function renderDetailPanel(){
   const layer = getActiveLayer();
-  detailSection.hidden = !layer;
+  detailSection.hidden = !layer || !state.layerDetailOpen;
   if(!layer) return;
   const isImage = layer.kind==='image';
   detPointsRow.hidden = isImage;
@@ -16369,27 +16404,87 @@ document.getElementById('fileInputProject').addEventListener('change', (e)=>{
 
 // ---------------- autosave ----------------
 
+// Autosave lives in IndexedDB, not localStorage: a large map's project is
+// well over localStorage's ~5-10 MB cap (a 12.6 MB map was rejected on every
+// save, silently), and IndexedDB stores the object as-is instead of needing
+// a JSON.stringify of the whole project first, which froze the page for
+// ~150 ms after every edit on that map.
+const AUTOSAVE_DB = 'smap_editor', AUTOSAVE_STORE = 'autosave';
+let autosaveDbPromise = null;
+function openAutosaveDb(){
+  if(!autosaveDbPromise){
+    autosaveDbPromise = new Promise((resolve, reject)=>{
+      let req;
+      try{ req = indexedDB.open(AUTOSAVE_DB, 1); }catch(e){ reject(e); return; }
+      req.onupgradeneeded = ()=>req.result.createObjectStore(AUTOSAVE_STORE);
+      req.onsuccess = ()=>resolve(req.result);
+      req.onerror = ()=>reject(req.error);
+      req.onblocked = ()=>reject(new Error('autosave database is blocked by another tab'));
+    });
+    autosaveDbPromise.catch(()=>{ autosaveDbPromise = null; });
+  }
+  return autosaveDbPromise;
+}
+function autosaveTx(mode, fn){
+  return openAutosaveDb().then(db=>new Promise((resolve, reject)=>{
+    const tx = db.transaction(AUTOSAVE_STORE, mode);
+    const req = fn(tx.objectStore(AUTOSAVE_STORE));
+    tx.oncomplete = ()=>resolve(req ? req.result : undefined);
+    tx.onerror = ()=>reject(tx.error);
+    tx.onabort = ()=>reject(tx.error || new Error('autosave was aborted'));
+  }));
+}
+
+const autosaveWarnBanner = document.getElementById('autosaveWarnBanner');
+let autosaveWarnDismissed = false;
+function showAutosaveWarning(err){
+  console.warn('Autosave failed', err);
+  if(autosaveWarnDismissed) return;
+  const reason = (err && (err.message || err.name)) || 'unknown error';
+  document.getElementById('autosaveWarnText').textContent = "Autosave isn't working ("+reason+"). Use Save to keep your work.";
+  autosaveWarnBanner.hidden = false;
+}
+document.getElementById('btnAutosaveWarnOk').addEventListener('click', ()=>{ autosaveWarnDismissed = true; autosaveWarnBanner.hidden = true; });
+
 let autosaveTimer = null;
 function scheduleAutosave(){
   clearTimeout(autosaveTimer);
   autosaveTimer = setTimeout(()=>{
-    try{ localStorage.setItem(AUTOSAVE_KEY, JSON.stringify(serializeProject())); }catch(e){}
+    if(window.requestIdleCallback) requestIdleCallback(writeAutosave, {timeout:3000});
+    else writeAutosave();
   }, 800);
+}
+function writeAutosave(){
+  // put() copies the project synchronously, so later edits can't leak into
+  // this save while the write finishes in the background.
+  autosaveTx('readwrite', store=>store.put(serializeProject(), AUTOSAVE_KEY))
+    .then(()=>{
+      autosaveWarnDismissed = false;
+      autosaveWarnBanner.hidden = true;
+      try{ localStorage.removeItem(AUTOSAVE_KEY); }catch(e){} // the pre-IndexedDB copy
+    })
+    .catch(showAutosaveWarning);
+}
+function discardAutosave(){
+  autosaveTx('readwrite', store=>store.delete(AUTOSAVE_KEY)).catch(()=>{});
+  try{ localStorage.removeItem(AUTOSAVE_KEY); }catch(e){}
 }
 
 function checkAutosaveRestore(){
-  let raw;
-  try{ raw = localStorage.getItem(AUTOSAVE_KEY); }catch(e){ return; }
-  if(!raw) return;
-  try{
-    const data = JSON.parse(raw);
-    if(!data.layers || !data.layers.length) return;
-    document.getElementById('restoreText').textContent = 'Restore previous session ('+data.layers.length+' layer'+(data.layers.length>1?'s':'')+', saved '+new Date(data.savedAt).toLocaleString()+')?';
-    const banner = document.getElementById('restoreBanner');
-    banner.hidden = false;
-    document.getElementById('btnRestoreYes').onclick = ()=>{ loadProjectData(data); banner.hidden=true; };
-    document.getElementById('btnRestoreNo').onclick = ()=>{ try{localStorage.removeItem(AUTOSAVE_KEY);}catch(e){} banner.hidden=true; };
-  }catch(e){}
+  autosaveTx('readonly', store=>store.get(AUTOSAVE_KEY))
+    .catch(()=>null)
+    .then(data=>{
+      if(!data){
+        // a session autosaved before the move to IndexedDB
+        try{ const raw = localStorage.getItem(AUTOSAVE_KEY); if(raw) data = JSON.parse(raw); }catch(e){}
+      }
+      if(!data || !data.layers || !data.layers.length) return;
+      document.getElementById('restoreText').textContent = 'Restore previous session ('+data.layers.length+' layer'+(data.layers.length>1?'s':'')+', saved '+new Date(data.savedAt).toLocaleString()+')?';
+      const banner = document.getElementById('restoreBanner');
+      banner.hidden = false;
+      document.getElementById('btnRestoreYes').onclick = ()=>{ loadProjectData(data); banner.hidden=true; };
+      document.getElementById('btnRestoreNo').onclick = ()=>{ discardAutosave(); banner.hidden=true; };
+    });
 }
 
 // ---------------- theme / print ----------------
