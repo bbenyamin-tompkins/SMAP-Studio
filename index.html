@@ -15726,9 +15726,7 @@ canvasEl.addEventListener('dblclick', (e)=>{
   if(openDimensionEditAt(sx, sy)){
     if(state.dimDrag){ state.dimDrag = null; }
     requestDraw();
-    return;
   }
-  fitView(); requestDraw();
 });
 
 const KEYMAP_DEFAULTS = {
