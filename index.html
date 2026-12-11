@@ -9433,55 +9433,13 @@ function setPatternCount(pat, newCount, layer){
   resolveAllPatterns();
   syncPatternPaths(pat, layer);
 }
-// Renames a batch of nav points to their desired final names without
-// transient collisions. Processing order matters — e.g. shifting a run of
-// names down by one (closing a gap) only works lowest-first, while shifting
-// up (opening one) only works highest-first — so instead of reasoning about
-// direction, just keep renaming whichever entries' target name is free
-// right now; freeing one target can unblock the next one in line. Pattern
-// sizes are small, so the O(n^2) worst case here is a non-issue.
-function applyRenameWorklist(layer, desiredPairs){
-  let remaining = desiredPairs.filter(p=>p.oldName!==p.newName);
-  let guard = remaining.length+5;
-  while(remaining.length && guard-->0){
-    const ready = remaining.filter(p=>!findNavPointByName(layer, p.newName));
-    if(!ready.length) break; // a target name collides with something outside this pattern — leave it, don't loop forever
-    for(const p of ready) renameNavPoint(layer, p.oldName, p.newName);
-    remaining = remaining.filter(p=>!ready.includes(p));
-  }
-}
-// Prefix+number to count up from, for naming a pattern/grid's instances.
-// Read straight off the seed's own name (whatever non-digit text precedes
-// its trailing number) rather than its className's "default" prefix
-// (NAV_POINT_TYPE_PREFIX) — a seed that's been manually renamed to
-// something that doesn't match its type's usual prefix should still get
-// instances that look like ITS name, not like a generic LocationMark/
-// ActionPoint/ChargePoint default. Only falls back to the className
-// default (base 0) if the seed's name has no trailing number to read at
-// all (e.g. a custom name like "Dock").
-function patternNamingBase(seedPt){
-  const m = /^(.*?)(\d+)$/.exec(seedPt.instanceName||'');
-  if(m) return {prefix:m[1], base:parseInt(m[2],10)};
-  return {prefix: NAV_POINT_TYPE_PREFIX[seedPt.className] || 'LM', base:0};
-}
-// Keeps a linear pattern's MATERIALIZED (non-skipped) instance names tight
-// and sequential relative to the seed — a skipped slot never "uses up" a
-// number, so skipping or un-skipping any instance renumbers every
-// non-skipped instance after it. Reuses renameNavPoint so every reference
-// (curves, relations, constraints, other patterns) follows along, same as
-// a manual rename from the nav point panel would.
-function renumberPatternInstances(pat, layer){
-  const seedPt = findNavPointByName(layer, pat.seedName);
-  if(!seedPt) return;
-  const {prefix, base} = patternNamingBase(seedPt);
-  let rank = 0;
-  const desired = [];
-  for(const inst of pat.instances){
-    if(inst.skipped) continue;
-    rank++;
-    desired.push({oldName:inst.name, newName:prefix+(base+rank)});
-  }
-  applyRenameWorklist(layer, desired);
+// Skipping or un-skipping an instance never renames any other point. An
+// un-skipped instance gets back the name it had before it was skipped, if
+// that name is still free; otherwise it keeps the fresh one it was created
+// with.
+function restoreSkippedName(layer, newName, oldName){
+  if(oldName && oldName!==newName && renameNavPoint(layer, newName, oldName)) return oldName;
+  return newName;
 }
 function togglePatternInstanceSkip(pat, index){
   const layer = getLayer(pat.layerId);
@@ -9491,16 +9449,15 @@ function togglePatternInstanceSkip(pat, index){
   if(inst.skipped){
     const name = createInstancePointFromSeed(layer, pat.seedName);
     if(!name) return;
-    inst.name = name;
+    inst.name = restoreSkippedName(layer, name, inst.name);
     if(pat.groupOtherSeedNames && pat.groupOtherSeedNames.length){
-      inst.otherNames = cloneGroupOtherMembers(layer, pat.groupOtherSeedNames, pat.groupCurvePairs, pat.seedName, name);
+      inst.otherNames = cloneGroupOtherMembers(layer, pat.groupOtherSeedNames, pat.groupCurvePairs, pat.seedName, inst.name);
     }
     inst.skipped = false;
   } else {
     deleteGroupInstancePoints(layer, inst);
     inst.skipped = true;
   }
-  renumberPatternInstances(pat, layer);
   resolveAllPatterns();
   syncPatternPaths(pat, layer);
 }
@@ -9963,26 +9920,6 @@ function setGridPatternSize(grid, newCountX, newCountY, layer){
   resolveAllGridPatterns();
   syncGridPaths(grid, layer);
 }
-// Grid analog of renumberPatternInstances — row-major rank over grid.cells
-// (matching the iteration order used everywhere else: draw, setGridPatternSize),
-// (0,0) excluded since that's always the seed itself, never a cells entry.
-function renumberGridCells(grid, layer){
-  const seedPt = findNavPointByName(layer, grid.seedName);
-  if(!seedPt) return;
-  const {prefix, base} = patternNamingBase(seedPt);
-  let rank = 0;
-  const desired = [];
-  for(let row=0; row<grid.countY; row++){
-    for(let col=0; col<grid.countX; col++){
-      if(row===0 && col===0) continue;
-      const cell = grid.cells[gridCellKey(row,col)];
-      if(!cell || cell.skipped) continue;
-      rank++;
-      desired.push({oldName:cell.name, newName:prefix+(base+rank)});
-    }
-  }
-  applyRenameWorklist(layer, desired);
-}
 function toggleGridCellSkip(grid, row, col){
   const layer = getLayer(grid.layerId);
   if(!layer) return;
@@ -9992,16 +9929,15 @@ function toggleGridCellSkip(grid, row, col){
   if(cell.skipped){
     const name = createInstancePointFromSeed(layer, grid.seedName);
     if(!name) return;
-    cell.name = name;
+    cell.name = restoreSkippedName(layer, name, cell.name);
     if(grid.groupOtherSeedNames && grid.groupOtherSeedNames.length){
-      cell.otherNames = cloneGroupOtherMembers(layer, grid.groupOtherSeedNames, grid.groupCurvePairs, grid.seedName, name);
+      cell.otherNames = cloneGroupOtherMembers(layer, grid.groupOtherSeedNames, grid.groupCurvePairs, grid.seedName, cell.name);
     }
     cell.skipped = false;
   } else {
     deleteGroupInstancePoints(layer, cell);
     cell.skipped = true;
   }
-  renumberGridCells(grid, layer);
   resolveAllGridPatterns();
   syncGridPaths(grid, layer);
 }
