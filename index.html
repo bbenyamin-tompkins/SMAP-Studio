@@ -4,49 +4,91 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SMAP Studio</title>
-<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 <style>
   :root{
-    --bg:#f4f5f7;
+    --bg:#e8f4ff;
     --panel:#ffffff;
-    --panel-2:#eef0f2;
-    --ink:#1c2126;
-    --ink-dim:#6b7280;
-    --line:#d7dade;
-    --accent:#1f6feb;
+    --panel-2:#f2f8ff;
+    --ink:#1f2d3d;
+    --ink-dim:#5b6b7c;
+    --line:#cfe0f0;
+    --accent:#2f80ed;
     --accent-ink:#ffffff;
-    --danger:#c94a3a;
+    --danger:#ef476f;
     --danger-ink:#ffffff;
     --canvas-bg:#f7f8fa;
     --canvas-grid:#dfe2e5;
-    --focus:0 0 0 2px var(--accent);
-    --overlay-bg:rgba(255,255,255,0.92);
-    --overlay-ink:#1c2126;
+    --focus:0 0 0 3px rgba(47,128,237,0.45);
+    --overlay-bg:rgba(255,255,255,0.94);
+    --overlay-ink:#1f2d3d;
     --overlay-panel:#ffffff;
-    --overlay-border:#d7dade;
-    --overlay-hover:#f4f5f7;
-    --overlay-dim:#6b7280;
-    --overlay-divider:#e2e5e8;
+    --overlay-border:#cfe0f0;
+    --overlay-hover:#f2f8ff;
+    --overlay-dim:#5b6b7c;
+    --overlay-divider:#e3eef8;
+    /* new-look design tokens */
+    --font-ui:'Nunito',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    --shadow:#cfe0f0;          /* the solid "chunky" shadow under cards, buttons and fields */
+    --field:#f2f8ff;
+    --sel:#e3efff;
+    --frame:#ffffff;           /* frame around the map */
+    --brand:#2f80ed;
+    --accent-shadow:#1c5cb5;
+    --danger-shadow:#b82d50;
+    --key-bg:#ffffff;          /* shortcut tab under each tool button */
+    --key-ink:#1f2d3d;
+    --handle:#5b6b7c;          /* panel collapse handles */
+    --handle-shadow:#3c4855;
+    --pressed-ring:#1f2d3d;
+    --kb-plate:#dbe5f0;        /* optional 3D toolbar keys: the keyboard case, */
+    --kb-well:#a3b8cf;         /* the slot each key sits in, */
+    --kb-well-edge:#8fa5bf;
+    --kb-ring:#1f2d3d;         /* the ring round the pressed key, */
+    --kb-shadow:rgba(30,42,58,0.62);
+    --kb-tab-edge:#c9d3de;     /* and the edge of the shortcut tab; */
+    --kb-tray:#eef4fa;         /* each group of keys sits in a tray */
+    --kb-tray-edge:#b4c4d6;
     color-scheme: light;
   }
   [data-theme="dark"]{
-    --bg:#15181a;
-    --panel:#1c2022;
-    --panel-2:#262b2d;
-    --ink:#e9ece9;
-    --ink-dim:#98a29c;
-    --line:#33393b;
-    --accent:#4c8dff;
-    --accent-ink:#0b1220;
-    --danger:#e0685a;
-    --danger-ink:#2a0a06;
-    --overlay-bg:rgba(15,18,20,0.82);
-    --overlay-ink:#e9ece9;
-    --overlay-panel:#1c2022;
-    --overlay-border:#33393b;
-    --overlay-hover:#262b2d;
-    --overlay-dim:#98a29c;
-    --overlay-divider:#33393b;
+    --bg:#0d1724;
+    --panel:#16243a;
+    --panel-2:#0f1b2c;
+    --ink:#e6eef8;
+    --ink-dim:#93a6bb;
+    --line:#2a3d57;
+    --accent:#2f80ed;
+    --accent-ink:#ffffff;
+    --danger:#ef476f;
+    --danger-ink:#ffffff;
+    --overlay-bg:rgba(22,36,58,0.94);
+    --overlay-ink:#e6eef8;
+    --overlay-panel:#16243a;
+    --overlay-border:#2a3d57;
+    --overlay-hover:#1b3354;
+    --overlay-dim:#93a6bb;
+    --overlay-divider:#2a3d57;
+    --shadow:#070e18;
+    --field:#0f1b2c;
+    --sel:#1b3354;
+    --frame:#16243a;
+    --brand:#5b9dff;
+    --accent-shadow:#1c5cb5;
+    --danger-shadow:#8f1f3c;
+    --key-bg:#16243a;
+    --key-ink:#e6eef8;
+    --handle:#3c4a5c;
+    --handle-shadow:#070e18;
+    --pressed-ring:#e6eef8;
+    --kb-plate:#13213a;
+    --kb-well:#0a1322;
+    --kb-well-edge:#060c16;
+    --kb-ring:#e6eef8;
+    --kb-shadow:rgba(0,0,0,0.7);
+    --kb-tab-edge:#070e18;
+    --kb-tray:#1f3354;
+    --kb-tray-edge:#0b1422;
     color-scheme: dark;
   }
   *{box-sizing:border-box;}
@@ -54,7 +96,7 @@
   html,body{height:100%;}
   body{
     margin:0;
-    font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    font-family:var(--font-ui);
     background:var(--bg);
     color:var(--ink);
     display:flex;
@@ -68,15 +110,14 @@
   /* ---------- header ---------- */
   header{
     flex:0 0 auto;
-    min-height:68px;
     display:flex;
     align-items:flex-start;
+    justify-content:space-between;
     gap:8px;
-    padding:10px 14px;
-    background:var(--panel);
+    padding:8px 12px 20px;   /* room under the buttons for the shortcut tabs */
+    --kg:6px;                /* gap between keys inside a group */
+    background:var(--bg);
     border-bottom:1px solid var(--line);
-    flex-wrap:wrap;
-    row-gap:10px;
   }
   .btn{
     display:inline-flex;
@@ -110,10 +151,30 @@
   .layout{flex:1 1 auto; display:flex; min-height:0;}
   @media (max-width:860px){ .layout{flex-direction:column;} }
 
-  .main-col{flex:1 1 auto; display:flex; flex-direction:column; min-width:0; min-height:0;}
+  .main-col{flex:1 1 auto; display:flex; flex-direction:column; min-width:0; min-height:0; padding:14px 4px;}
 
   .brand-row{flex:0 0 auto; height:68px; box-sizing:border-box; display:flex; align-items:center; gap:8px; padding:0 14px; border-bottom:1px solid var(--line);}
   .brand-row h1{font-size:15px; font-weight:700; letter-spacing:-0.01em; margin:0;}
+
+  /* ---------- top bar (brand + project / file actions, spread across the full width) ---------- */
+  .topbar{
+    flex:0 0 auto; display:flex; align-items:center; justify-content:space-between; gap:4px;
+    min-height:40px; padding:0 10px; background:var(--panel); border-bottom:1px solid var(--line);
+  }
+  .topbar .brand-row{height:auto; padding:0; border:none; gap:8px;}
+  .topbar .brand-row svg{display:none;}
+  .topbar .brand-row h1{font-size:18px; font-weight:900; color:var(--brand); white-space:nowrap;}
+  .topbar .io-btn{
+    flex-direction:row; align-items:center; justify-content:center; gap:6px;
+    height:30px; min-width:0; padding:0 8px; border:none; border-radius:16px;
+    background:none; color:var(--ink); font-size:12.5px; white-space:nowrap;
+  }
+  .topbar .io-btn svg{width:16px; height:16px; flex:0 0 auto;}
+  .topbar .io-btn .tool-btn-label{font-size:12.5px; font-weight:700; opacity:1;}
+  .topbar .io-btn:hover{background:var(--panel-2); color:var(--accent);}
+  .topbar .io-btn:focus-visible{outline:none; box-shadow:var(--focus);}
+  /* very narrow windows (or high zoom): icons only, the full names stay in the tooltips */
+  @media (max-width:980px){ .topbar .io-btn .tool-btn-label{display:none;} }
 
   aside{
     flex:0 0 288px;
@@ -126,6 +187,67 @@
   @media (max-width:860px){
     aside{flex:0 0 auto; width:100%; max-height:46vh; border-right:none; border-bottom:1px solid var(--line);}
   }
+
+  /* ---------- side panels: Layers on the left, Tool options on the right, each a column of cards ---------- */
+  aside{background:var(--bg); border:none; padding:10px; gap:10px; position:relative;}
+  aside.panel-left{flex:0 0 252px;}
+  aside.panel-right{flex:0 0 288px; order:3;}
+  /* In the HTML the right panel comes before the map, as all the controls did before. */
+  .layout > .main-col{order:2;}
+  /* The bars, panels and map don't take part in text selection (fields, dialogs, pop-ups and the layer details'
+     values still do). Otherwise shift-clicking on the map (as when shift-dragging a path) extends a stray text
+     selection across the page, and with the map now between two panels that selection can cover the map: the
+     next drag on the map would then drag that text instead of working the tool. */
+  .topbar, body > header, .layout{user-select:none; -webkit-user-select:none;}
+  .footprint-modal, .shortcuts-popover, .show-popover, .restore-banner, .stat-line b, .rds-edit-table{user-select:text; -webkit-user-select:text;}
+  aside .section{
+    background:var(--panel); border:none; border-radius:18px; padding:11px 12px;
+    box-shadow:0 4px 0 var(--shadow); flex:0 0 auto;
+  }
+  aside > .section:first-of-type > .section-title{min-height:32px;}
+  aside.panel-left > .section:first-of-type > .section-title{padding-right:40px;}
+  aside.panel-right > .section:first-of-type > .section-title{padding-left:40px;}
+  /* the Tool options heading names the tool whose options are showing */
+  body:has(#opts-select:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Select";}
+  body:has(#opts-align:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Align";}
+  body:has(#opts-erase:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Erase";}
+  body:has(#opts-draw:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Draw";}
+  body:has(#opts-reflector:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Reflector";}
+  body:has(#opts-boxerase:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Box erase";}
+  body:has(#opts-boxsplit:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Split";}
+  body:has(#opts-path:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Path";}
+  body:has(#opts-area:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Area";}
+  body:has(#opts-dist:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Dimension";}
+  body:has(#opts-constraints:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Constrain";}
+  body:has(#opts-pattern:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Pattern";}
+  body:has(#opts-annotate:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Annotate";}
+  body:has(#opts-calibrateImage:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Image scale";}
+  /* last: the Nav points tool also shows the path options, so it has to win */
+  body:has(#opts-nav:not([hidden])) .section-title[data-key="tools"] > span:first-child::after{content:": Nav points";}
+  /* collapse handles (see the small script at the end); the choice is remembered */
+  .panel-handle{
+    position:absolute; top:20px; z-index:2; width:32px; height:32px;
+    display:inline-flex; align-items:center; justify-content:center;
+    border:none; border-radius:11px; background:var(--handle); color:#ffffff; cursor:pointer;
+    box-shadow:0 3px 0 var(--handle-shadow); font:900 18px/1 var(--font-ui); padding:0 0 2px;
+  }
+  .panel-handle:focus-visible{outline:none; box-shadow:0 3px 0 var(--handle-shadow), var(--focus);}
+  aside.panel-left > .panel-handle{right:22px;}
+  aside.panel-right > .panel-handle{left:22px;}
+  .panel-handle .ph-shut{display:none;}
+  body.layers-collapsed aside.panel-left, body.tools-collapsed aside.panel-right{flex-basis:52px; padding:10px 0; overflow:hidden;}
+  body.layers-collapsed aside.panel-left > :not(.panel-handle), body.tools-collapsed aside.panel-right > :not(.panel-handle){display:none !important;}
+  body.layers-collapsed aside.panel-left > .panel-handle, body.tools-collapsed aside.panel-right > .panel-handle{position:static; margin:10px auto 0; flex:0 0 auto;}
+  body.layers-collapsed .panel-handle .ph-open, body.tools-collapsed aside.panel-right .panel-handle .ph-open{display:none;}
+  body.layers-collapsed aside.panel-left .ph-shut, body.tools-collapsed aside.panel-right .ph-shut{display:inline;}
+  body:not(.layers-collapsed) aside.panel-left .ph-open, body:not(.tools-collapsed) aside.panel-right .ph-open{display:inline;}
+  body.layers-collapsed aside.panel-left::after, body.tools-collapsed aside.panel-right::after{
+    display:block; writing-mode:vertical-rl; transform:rotate(180deg); margin:10px auto 0;
+    font-weight:900; font-size:14px; color:var(--ink-dim); white-space:nowrap;
+  }
+  body.layers-collapsed aside.panel-left::after{content:"Layers";}
+  body.tools-collapsed aside.panel-right::after{content:"Tool options";}
+  @media (max-width:860px){ .panel-handle{display:none;} aside.panel-left, aside.panel-right{flex:0 0 auto;} }
   .section{padding:12px 14px; border-bottom:1px solid var(--line);}
   .section-title{
     font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;
@@ -197,35 +319,66 @@
   .field-card{background:var(--bg); border:1px solid var(--panel-2); border-radius:8px; padding:10px; margin-bottom:10px;}
 
   /* ---------- tools ---------- */
-  .tgroup{display:flex; flex-direction:column; align-items:center; gap:4px;}
-  .tgroup-label{
-    font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;
-    color:var(--ink-dim); height:11px; line-height:11px; white-space:nowrap;
-  }
-  .tgroup-row{display:flex; gap:3px;}
+  /* Toolbar: chunky buttons coloured by group, spread across the full width. Each group's share of the
+     width follows its number of buttons (--n), so every button ends up the same width. */
+  /* Every key gets the same width, whatever its group: a group's share of the width grows with its number of
+     keys (--n), and its starting size is just the gaps between its keys, so those gaps don't make keys in big
+     groups narrower than keys in small ones. Adding a key (Split) narrows every key by the same amount. */
+  .tgroup{display:flex; flex-direction:column; align-items:stretch; gap:4px; flex:var(--n,1) 1 calc((var(--n,1) - 1) * var(--kg)); min-width:0;}
+  .tgroup-label{display:none;}
+  header .sep{display:none;}
+  .tgroup-row{display:flex; gap:var(--kg); flex:1;}
+  .tg-select{--n:1; --bc:#5b6b7c; --sh:#3c4855;}
+  .tg-transform{--n:4; --bc:#0ea5a4; --sh:#0a7877;}
+  .tg-edit{--n:4; --bc:#ef476f; --sh:#b82d50;}
+  .tg-edit:has([data-tool="boxsplit"]:not([hidden])){--n:5;}
+  .tg-survey{--n:4; --bc:#06b67b; --sh:#04825a;}
+  .tg-relations{--n:3; --bc:#f2994a; --sh:#c26f26;}
+  .tg-annotate{--n:1; --bc:#9b6cf0; --sh:#7048c0;}
   .tool-btn{
-    width:auto; min-width:46px; flex:0 0 auto; border-radius:9px; border:1.5px solid transparent;
-    background:transparent; color:var(--ink); cursor:pointer;
-    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px;
-    padding:6px 5px 5px;
+    position:relative; flex:1 1 0; min-width:0; height:60px;
+    border:none; border-radius:16px; background:var(--bc); color:#ffffff; cursor:pointer;
+    box-shadow:0 5px 0 var(--sh);
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:5px;
+    padding:4px 7px; font-family:var(--font-ui);
   }
-  .tool-btn svg{width:23px; height:23px;}
+  .tool-btn svg{width:24px; height:24px; flex:0 0 auto;}
   .tool-btn-label{font-size:8.5px; font-weight:600; line-height:1; white-space:nowrap; color:inherit; opacity:0.9;}
-  .tool-btn:hover{filter:brightness(1.12);}
-  .tool-btn[data-tool="pan"], .tool-btn[data-tool="move"], .tool-btn[data-tool="rotate"], .tool-btn[data-tool="align"]{background:#2563eb1a; border-color:#2563eb40; color:#2563eb;}
-  .tool-btn[data-tool="pan"].active, .tool-btn[data-tool="move"].active, .tool-btn[data-tool="rotate"].active, .tool-btn[data-tool="align"].active{background:#2563eb33; border-color:#2563eb;}
-  .tool-btn[data-tool="erase"]{background:#dc26261a; border-color:#dc262640; color:#dc2626;}
-  .tool-btn[data-tool="erase"].active{background:#dc262633; border-color:#dc2626;}
-  .tool-btn[data-tool="draw"], .tool-btn[data-tool="reflector"], .tool-btn[data-tool="boxerase"], .tool-btn[data-tool="boxsplit"]{background:#0596691a; border-color:#05966940; color:#059669;}
-  .tool-btn[data-tool="draw"].active, .tool-btn[data-tool="reflector"].active, .tool-btn[data-tool="boxerase"].active, .tool-btn[data-tool="boxsplit"].active{background:#05966933; border-color:#059669;}
-  .tool-btn[data-tool="measure"], .tool-btn[data-tool="nav"], .tool-btn[data-tool="path"], .tool-btn[data-tool="area"]{background:#d977061a; border-color:#d9770640; color:#d97706;}
-  .tool-btn[data-tool="measure"].active, .tool-btn[data-tool="nav"].active, .tool-btn[data-tool="path"].active, .tool-btn[data-tool="area"].active{background:#d9770633; border-color:#d97706;}
-  .tool-btn[data-tool="dist"], .tool-btn[data-tool="constraints"], .tool-btn[data-tool="pattern"]{background:#7c3aed1a; border-color:#7c3aed40; color:#7c3aed;}
-  .tool-btn[data-tool="dist"].active, .tool-btn[data-tool="constraints"].active, .tool-btn[data-tool="pattern"].active{background:#7c3aed33; border-color:#7c3aed;}
-  .tool-btn[data-tool="select"]{background:#33415519; border-color:#33415545; color:#334155;}
-  .tool-btn[data-tool="select"].active{background:#33415533; border-color:#334155;}
-  .tool-btn[data-tool="annotate"]{background:#ffb0001a; border-color:#ffb00040; color:#c98400;}
-  .tool-btn[data-tool="annotate"].active{background:#ffb00033; border-color:#ffb000;}
+  .tool-btn .tool-btn-label{font-size:12px; font-weight:800; opacity:1; line-height:1.1;}
+  .tool-btn:hover{filter:brightness(1.08);}
+  .tool-btn:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+  /* the active tool: pressed down, in the theme blue, with a ring */
+  .tool-btn.active{
+    background:var(--accent); color:#ffffff; transform:translateY(4px);
+    box-shadow:0 1px 0 var(--accent-shadow); outline:3px solid var(--pressed-ring); outline-offset:2px;
+  }
+  /* the shortcut key, on a tab under each button (updateToolButtonLabels keeps it in step with the keymap) */
+  .tool-btn .tool-btn-key{
+    position:absolute; left:50%; bottom:-15px; transform:translateX(-50%);
+    font:800 11.5px/1 var(--font-ui); color:var(--key-ink); background:var(--key-bg);
+    border:none; border-radius:0 0 6px 6px; padding:2px 7px 3px; box-shadow:0 2px 0 var(--shadow);
+    white-space:nowrap; pointer-events:none;
+  }
+  /* auto-fit (see the small script at the end): smaller buttons, then labels on two lines */
+  header.tb-compact{gap:6px;}
+  header.tb-compact{--kg:3px;}
+  header.tb-compact .tool-btn{padding:4px; gap:3px;}
+  header.tb-compact .tool-btn svg{width:20px; height:20px;}
+  header.tb-compact .tool-btn .tool-btn-label{font-size:11px;}
+  header.tb-tight .tool-btn{padding:4px 2px;}
+  header.tb-tight .tool-btn .tool-btn-label{white-space:normal; text-align:center; line-height:1.05; font-size:10.5px;}
+  header.tb-icons .tool-btn .tool-btn-label{display:none;}   /* last resort: icons only, names stay in the tooltips */
+  /* Optional 3D toolbar keys (Features > 3D toolbar keys). The keys are drawn on a canvas behind the real buttons;
+     the buttons stay where they are, see-through, with their icon, name and key tab on top. */
+  body.keys-3d > header{position:relative; padding:16px 20px 48px; gap:26px; --kg:10px; background:var(--kb-plate);}
+  body.keys-3d > header.tb-compact{gap:20px; --kg:6px;}
+  .kb3d-canvas{position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; z-index:0;}
+  body.keys-3d > header .tgroup{position:relative; z-index:1;}
+  body.keys-3d > header .tool-btn{background:transparent; box-shadow:none; transform:none; outline:none; filter:none; color:#ffffff; text-shadow:0 0.8px 0 rgba(0,0,0,0.25);}
+  body.keys-3d > header .tool-btn:focus-visible{outline:3px solid var(--accent); outline-offset:3px;}
+  body.keys-3d > header .tool-btn.active{transform:translateY(9.01px);}
+  body.keys-3d > header .tool-btn.active .tool-btn-key{transform:translateX(-50%) translateY(-9.01px);}
+  body.keys-3d > header .tool-btn .tool-btn-key{bottom:-36px; box-shadow:0 1.6px 0 var(--kb-tab-edge); text-shadow:none;}
 
   .io-btn{
     width:auto; min-width:44px; flex:0 0 auto; border-radius:9px; border:1px solid var(--line);
@@ -477,10 +630,62 @@
   }
   .isolate-popup button:hover{ border-color:var(--accent); }
 
+  /* ---------- new look: shared components (cards, buttons, fields, map frame, overlays, pop-ups) ---------- */
+  .section-title{
+    font-size:15px; font-weight:900; text-transform:none; letter-spacing:0; color:var(--ink);
+    border-bottom:none; padding-bottom:0; margin-bottom:10px;
+  }
+  .section-title .chev{font-size:11px; color:var(--ink-dim); opacity:1;}
+  .label-sub{font-size:12px; font-weight:800; text-transform:none; letter-spacing:0; color:var(--ink-dim);}
+  .btn{
+    border:none; border-radius:12px; padding:8px 12px; font-weight:800; font-size:13px;
+    background:var(--panel-2); color:var(--ink); box-shadow:0 3px 0 var(--shadow);
+  }
+  .btn:hover{border-color:transparent; filter:brightness(0.97); color:var(--accent);}
+  .btn:active{background:var(--panel-2); transform:translateY(2px); box-shadow:0 1px 0 var(--shadow);}
+  .btn.primary{background:var(--accent); color:var(--accent-ink); box-shadow:0 3px 0 var(--accent-shadow);}
+  .btn.primary:hover{color:var(--accent-ink); filter:brightness(1.06);}
+  .btn.danger{background:var(--danger); color:var(--danger-ink); box-shadow:0 3px 0 var(--danger-shadow);}
+  .btn.danger:hover{background:var(--danger); color:var(--danger-ink); filter:brightness(1.06);}
+  .btn[disabled]{transform:none;}
+  .shape-btn{
+    border:none; border-radius:12px; padding:6px 6px; font-weight:800; font-size:12px;
+    background:var(--panel-2); color:var(--ink); box-shadow:0 3px 0 var(--shadow);
+  }
+  .shape-btn.active{background:var(--accent); color:var(--accent-ink); box-shadow:0 3px 0 var(--accent-shadow);}
+  .field-row label{font-size:12.5px;}
+  .field-row input[type="text"]{flex:1; min-width:0;}
+  .field-row input[type="number"], .field-row input[type="text"], .tool-options input[type="number"], .tool-options input[type="text"], aside select, .footprint-modal select{
+    border:2px solid var(--line) !important; border-radius:12px !important; background:var(--field) !important;
+    color:var(--ink) !important; font-weight:700; padding:4px 8px !important;
+  }
+  .field-row input[type="number"]:focus-visible, .field-row input[type="text"]:focus-visible, .tool-options input:focus-visible, aside select:focus-visible{outline:none; border-color:var(--accent) !important;}
+  .tool-hint{background:var(--panel-2); border-radius:12px; color:var(--ink-dim);}
+  .field-card{background:var(--panel-2); border:none; border-radius:14px;}
+  .layer-row{border-radius:14px; border:2px solid transparent;}
+  .layer-row.active{background:var(--sel); border-color:var(--accent);}
+  .layer-name{font-weight:700;}
+  .layer-mini-btn{border-radius:8px;}
+  kbd{border-radius:6px; background:var(--panel-2); border-color:var(--line);}
+  /* the map: square corners, a frame in the panel colour */
+  main{box-shadow:0 0 0 4px var(--frame);}
+  .hud, .tool-status{border:none; border-radius:12px; background:var(--overlay-panel); font-weight:700;}
+  .show-anchor-btn{border:none; border-radius:14px; background:var(--panel); box-shadow:0 3px 0 var(--shadow);}
+  .show-anchor-btn:hover{color:var(--accent);}
+  .no-layer-banner, .restore-banner{border-radius:14px; font-weight:700;}
+  .restore-banner button{border-radius:10px; font-weight:800;}
+  /* pop-ups: Features and Shortcuts now open at the top right of the map, under their buttons in the top bar */
+  .shortcuts-popover, .show-popover{border:none; border-radius:18px; box-shadow:0 4px 0 var(--shadow), 0 14px 34px rgba(0,0,0,0.22);}
+  .shortcuts-popover{top:12px; bottom:auto; max-height:calc(100% - 24px);}
+  .footprint-modal{border:none; border-radius:20px; box-shadow:0 5px 0 var(--shadow), 0 20px 60px rgba(0,0,0,0.35);}
+  .rel-menu, .isolate-popup, .rel-toolbar{border-radius:12px;}
+
   /* ---------- print ---------- */
   @media print{
-    header, aside, .hud, .scalebar, .tool-status, .no-layer-banner, .restore-banner, .dim-inline-input, .dim-inline-hint, .rel-toolbar, .rel-menu, .isolate-popup, .shortcuts-popover, .show-anchor-btn, .show-popover, .footprint-modal-backdrop{display:none !important;}
+    .topbar, header, aside, .hud, .scalebar, .tool-status, .no-layer-banner, .restore-banner, .dim-inline-input, .dim-inline-hint, .rel-toolbar, .rel-menu, .isolate-popup, .shortcuts-popover, .show-anchor-btn, .show-popover, .footprint-modal-backdrop{display:none !important;}
     body, .layout, .main-col, main{position:static; height:auto; overflow:visible;}
+    .main-col{padding:0;}
+    main{box-shadow:none;}
     main{position:fixed; inset:0;}
     canvas{width:100%; height:100%;}
   }
@@ -488,13 +693,94 @@
 </head>
 <body>
 
-<div class="layout">
-  <aside>
-
-    <div class="brand-row">
-      <svg viewBox="0 0 24 24" width="18" height="18"><rect width="24" height="24" rx="5" fill="var(--accent)"></rect><path d="M7 16V8l5 8V8" stroke="var(--accent-ink)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
-      <h1>SMAP Studio</h1>
+<!-- Icons in the top bar and toolbar: Phosphor Icons (fill), MIT licence, https://phosphoricons.com -->
+<div class="topbar">
+  <div class="brand-row">
+    <svg viewBox="0 0 24 24" width="18" height="18"><rect width="24" height="24" rx="5" fill="var(--accent)"></rect><path d="M7 16V8l5 8V8" stroke="var(--accent-ink)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+    <h1>SMAP Studio</h1>
+  </div>
+  <button class="io-btn" id="btnUndo" title="Undo (Ctrl+Z)" disabled><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M224 128a96 96 0 0 1-94.71 96H128a95.38 95.38 0 0 1-65.9-26.2a8 8 0 0 1 11-11.63a80 80 0 1 0-1.67-114.78a3 3 0 0 1-.26.25l-10.54 9.65l17 17A8 8 0 0 1 72 112H24a8 8 0 0 1-8-8V56a8 8 0 0 1 13.66-5.7L49.31 70l10.94-10A96 96 0 0 1 224 128"/></svg><span class="tool-btn-label">Undo</span></button>
+  <button class="io-btn" id="btnSaveProject" title="Save Project"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M219.31 72L184 36.69A15.86 15.86 0 0 0 172.69 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V83.31A15.86 15.86 0 0 0 219.31 72M208 208h-24v-56a16 16 0 0 0-16-16H88a16 16 0 0 0-16 16v56H48V48h124.69L208 83.31ZM160 72a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h56a8 8 0 0 1 8 8"/></svg><span class="tool-btn-label">Save</span></button>
+  <button class="io-btn" id="btnLoadProject" title="Load Project"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M245 110.64a16 16 0 0 0-13-6.64h-16V88a16 16 0 0 0-16-16h-69.33l-27.73-20.8a16.14 16.14 0 0 0-9.6-3.2H40a16 16 0 0 0-16 16v144a8 8 0 0 0 8 8h179.1a8 8 0 0 0 7.59-5.47l28.49-85.47a16.05 16.05 0 0 0-2.18-14.42M93.34 64l29.86 22.4A8 8 0 0 0 128 88h72v16H69.77a16 16 0 0 0-15.18 10.94L40 158.7V64Z"/></svg><span class="tool-btn-label">Load</span></button>
+  <button class="io-btn" id="btnExportSmap" title="Export .smap"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 112v96a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16v-96a16 16 0 0 1 16-16h64v48a8 8 0 0 0 16 0V96h64a16 16 0 0 1 16 16m-80-68.69l26.34 26.35a8 8 0 0 0 11.32-11.32l-40-40a8 8 0 0 0-11.32 0l-40 40a8 8 0 0 0 11.32 11.32L120 43.31V96h16Z"/></svg><span class="tool-btn-label">Export</span></button>
+  <button class="io-btn" id="btnExportLayers" title="One .smap per layer"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor"><path d="m220 169.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82"/><path d="m220 121.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82"/><path d="m28 86.91l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 0 0 0-13.82l-96-56a8 8 0 0 0-8.06 0l-96 56a8 8 0 0 0 0 13.82"/></g></svg><span class="tool-btn-label">Export layers</span></button>
+  <div class="scene-menu-wrap">
+    <button class="io-btn" id="btnSceneMenu" title="RDS scene: load robots / export .scene"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M200 40H56a16 16 0 0 0-16 16v112a16 16 0 0 0 16 16h64v16H88a8 8 0 0 0 0 16h80a8 8 0 0 0 0-16h-32v-16h64a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16M96 124a16 16 0 1 1 16-16a16 16 0 0 1-16 16m64 0a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/></svg><span class="tool-btn-label">Scene</span></button>
+    <div class="scene-menu" id="sceneMenu" hidden>
+      <button id="btnLoadSceneRobots">Load robots from .scene…<small id="sceneRobotsInfo">No robots loaded</small></button>
+      <button id="btnExportScene" disabled>Export .scene…<small>All visible layers, flattened</small></button>
     </div>
+  </div>
+  <button class="io-btn" id="btnExportPng" title="Export PNG"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m-60 48a12 12 0 1 1-12 12a12 12 0 0 1 12-12m60 112H40v-39.31l46.34-46.35a8 8 0 0 1 11.32 0L165 181.66a8 8 0 0 0 11.32-11.32l-17.66-17.65L173 138.34a8 8 0 0 1 11.31 0L216 170.07z"/></svg><span class="tool-btn-label">PNG</span></button>
+  <button class="io-btn" id="btnPrint" title="Print"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M240 96v80a8 8 0 0 1-8 8h-32v32a8 8 0 0 1-8 8H64a8 8 0 0 1-8-8v-32H24a8 8 0 0 1-8-8V96c0-13.23 11.36-24 25.33-24H56V40a8 8 0 0 1 8-8h128a8 8 0 0 1 8 8v32h14.67C228.64 72 240 82.77 240 96M72 72h112V48H72Zm112 88H72v48h112Zm16-44a12 12 0 1 0-12 12a12 12 0 0 0 12-12"/></svg><span class="tool-btn-label">Print</span></button>
+  <button class="io-btn" id="btnTheme" title="Dark / light"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24M40 128a88.1 88.1 0 0 1 88-88v176a88.1 88.1 0 0 1-88-88"/></svg><span class="tool-btn-label">Theme</span></button>
+  <button class="io-btn" id="btnFeaturesToggle" title="Additional features"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M176 56H80a72 72 0 0 0 0 144h96a72 72 0 0 0 0-144m0 112a40 40 0 1 1 40-40a40 40 0 0 1-40 40"/></svg><span class="tool-btn-label">Features</span></button>
+  <button class="io-btn" id="btnShortcutsToggle" title="Keyboard shortcuts"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M224 48H32a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h192a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16M64 168H48a8 8 0 0 1 0-16h16a8 8 0 0 1 0 16m96 0H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16m48 0h-16a8 8 0 0 1 0-16h16a8 8 0 0 1 0 16m0-32H48a8 8 0 0 1 0-16h160a8 8 0 0 1 0 16m0-32H48a8 8 0 0 1 0-16h160a8 8 0 0 1 0 16"/></svg><span class="tool-btn-label">Shortcuts</span></button>
+</div>
+
+<header>
+  <div class="tgroup tg-select">
+    <div class="tgroup-label">Select</div>
+    <div class="tgroup-row">
+      <button class="tool-btn" data-tool="select" title="Select (S)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="m220.49 207.8l-12.69 12.69a12 12 0 0 1-17 0l-56.57-56.57L115 214.08l-.13.33a15.84 15.84 0 0 1-14.61 9.59h-.78a15.82 15.82 0 0 1-14.41-11L32.8 52.92A15.95 15.95 0 0 1 52.92 32.8L213 85.07a16 16 0 0 1 1.41 29.8l-.33.13l-50.16 19.27l56.57 56.56a12 12 0 0 1 0 16.97"/></svg><span class="tool-btn-label">Select</span><kbd class="tool-btn-key">S</kbd></button>
+    </div>
+  </div>
+  <div class="sep"></div>
+  <div class="tgroup tg-transform">
+    <div class="tgroup-label">Transform</div>
+    <div class="tgroup-row">
+      <button class="tool-btn" data-tool="pan" title="Pan (H, or hold Space)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 64v90.93c0 46.2-36.85 84.55-83 85.06a83.7 83.7 0 0 1-60.4-24.59C50.79 192.33 26.15 136 26.15 136a16 16 0 0 1 6.53-22.23c7.66-4 17.1-.84 21.4 6.62l21 36.44a6.09 6.09 0 0 0 6 3.09h.12a8.19 8.19 0 0 0 6.8-8.18V48a16 16 0 0 1 16.77-16c8.61.4 15.23 7.82 15.23 16.43V112a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25V32a16 16 0 0 1 16.77-16c8.61.4 15.23 7.82 15.23 16.43V120a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25v-55.3c0-8.61 6.62-16 15.23-16.43A16 16 0 0 1 216 64"/></svg><span class="tool-btn-label">Pan</span><kbd class="tool-btn-key">H</kbd></button>
+      <button class="tool-btn" data-tool="move" title="Move layer (V)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M96 136H64v24a8 8 0 0 1-13.66 5.66l-32-32a8 8 0 0 1 0-11.32l32-32A8 8 0 0 1 64 96v24h32a8 8 0 0 1 0 16m0-72h24v32a8 8 0 0 0 16 0V64h24a8 8 0 0 0 5.66-13.66l-32-32a8 8 0 0 0-11.32 0l-32 32A8 8 0 0 0 96 64m141.66 58.34l-32-32A8 8 0 0 0 192 96v24h-32a8 8 0 0 0 0 16h32v24a8 8 0 0 0 13.66 5.66l32-32a8 8 0 0 0 0-11.32M160 192h-24v-32a8 8 0 0 0-16 0v32H96a8 8 0 0 0-5.66 13.66l32 32a8 8 0 0 0 11.32 0l32-32A8 8 0 0 0 160 192"/></svg><span class="tool-btn-label">Move</span><kbd class="tool-btn-key">V</kbd></button>
+      <button class="tool-btn" data-tool="rotate" title="Rotate layer (R)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M240 56v48a8 8 0 0 1-8 8h-48a8 8 0 0 1-5.66-13.66l17-17l-10.55-9.65l-.25-.24a80 80 0 1 0-1.67 114.78a8 8 0 1 1 11 11.63A95.44 95.44 0 0 1 128 224h-1.32a96 96 0 1 1 69.07-164l10.93 10l19.66-19.7A8 8 0 0 1 240 56"/></svg><span class="tool-btn-label">Rotate</span><kbd class="tool-btn-key">R</kbd></button>
+      <button class="tool-btn" data-tool="align" title="Align the layer to a line (G)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 128a8 8 0 0 1-8 8h-32v72a16 16 0 0 1-16 16H96a16 16 0 0 1-16-16v-72H48a8 8 0 0 1 0-16h32V48a16 16 0 0 1 16-16h64a16 16 0 0 1 16 16v72h32a8 8 0 0 1 8 8"/></svg><span class="tool-btn-label">Align</span><kbd class="tool-btn-key">G</kbd></button>
+    </div>
+  </div>
+  <div class="sep"></div>
+  <div class="tgroup tg-edit">
+    <div class="tgroup-label">Edit</div>
+    <div class="tgroup-row">
+      <button class="tool-btn" data-tool="erase" title="Erase points (E)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M225 80.4L183.6 39a24 24 0 0 0-33.94 0L31 157.66a24 24 0 0 0 0 33.94l30.06 30.06a8 8 0 0 0 5.68 2.34H216a8 8 0 0 0 0-16h-84.7l93.7-93.66a24 24 0 0 0 0-33.94M213.67 103L160 156.69L107.31 104L161 50.34a8 8 0 0 1 11.32 0l41.38 41.38a8 8 0 0 1 0 11.31Z"/></svg><span class="tool-btn-label">Erase</span><kbd class="tool-btn-key">E</kbd></button>
+      <button class="tool-btn" data-tool="draw" title="Draw walls (L)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="m227.32 73.37l-44.69-44.68a16 16 0 0 0-22.63 0L36.69 152A15.86 15.86 0 0 0 32 163.31V208a16 16 0 0 0 16 16h168a8 8 0 0 0 0-16H115.32l112-112a16 16 0 0 0 0-22.63M192 108.69L147.32 64l24-24L216 84.69Z"/></svg><span class="tool-btn-label">Draw</span><kbd class="tool-btn-key">L</kbd></button>
+      <button class="tool-btn" data-tool="reflector" title="Add reflector (K)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M221.87 83.16A104.1 104.1 0 1 1 195.67 49l22.67-22.68a8 8 0 0 1 11.32 11.32L167.6 99.71l-37.71 37.71l-23.95 23.95a40 40 0 0 0 62-35.67a8 8 0 1 1 16-.9a56 56 0 0 1-95.5 42.79a56 56 0 0 1 73.13-84.43l22.73-22.77a87.88 87.88 0 1 0 23.13 29.67a8 8 0 0 1 14.44-6.9"/></svg><span class="tool-btn-label">Reflector</span><kbd class="tool-btn-key">K</kbd></button>
+      <button class="tool-btn" data-tool="boxerase" title="Erase a box (B)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M208 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16M104 200H72a16 16 0 0 1-16-16v-32a8 8 0 0 1 16 0v32h32a8 8 0 0 1 0 16m0-128H72v32a8 8 0 0 1-16 0V72a16 16 0 0 1 16-16h32a8 8 0 0 1 0 16m96 112a16 16 0 0 1-16 16h-32a8 8 0 0 1 0-16h32v-32a8 8 0 0 1 16 0Zm0-80a8 8 0 0 1-16 0V72h-32a8 8 0 0 1 0-16h32a16 16 0 0 1 16 16Z"/></svg><span class="tool-btn-label">Box erase</span><kbd class="tool-btn-key">B</kbd></button>
+      <button class="tool-btn" data-tool="boxsplit" title="Split a selection into a new layer (U)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M120 44v168a4 4 0 0 1-4 4H56a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16h60a4 4 0 0 1 4 4m80-4h-60a4 4 0 0 0-4 4v168a4 4 0 0 0 4 4h60a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16"/></svg><span class="tool-btn-label">Split</span><kbd class="tool-btn-key">U</kbd></button>
+    </div>
+  </div>
+  <div class="sep"></div>
+  <div class="tgroup tg-survey">
+    <div class="tgroup-label">Survey</div>
+    <div class="tgroup-row">
+      <button class="tool-btn" data-tool="measure" title="Measure distance (M)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M235.32 96L96 235.31a16 16 0 0 1-22.63 0l-52.69-52.68a16 16 0 0 1 0-22.63l29.17-29.17a4 4 0 0 1 5.66 0l34.83 34.83a8 8 0 0 0 11.71-.43a8.18 8.18 0 0 0-.6-11.09l-34.63-34.63a4 4 0 0 1 0-5.65l15-15a4 4 0 0 1 5.66 0l34.83 34.83a8 8 0 0 0 11.71-.43a8.18 8.18 0 0 0-.6-11.09L98.83 87.51a4 4 0 0 1 0-5.65l15-15a4 4 0 0 1 5.65 0l34.83 34.83a8 8 0 0 0 11.72-.43a8.18 8.18 0 0 0-.61-11.09l-34.59-34.66a4 4 0 0 1 0-5.65L160 20.69a16 16 0 0 1 22.63 0l52.69 52.68a16 16 0 0 1 0 22.63"/></svg><span class="tool-btn-label">Ruler</span><kbd class="tool-btn-key">M</kbd></button>
+      <button class="tool-btn" data-tool="nav" title="Nav points. Shift-drag to add a path (N)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M128 16a88.1 88.1 0 0 0-88 88c0 75.3 80 132.17 83.41 134.55a8 8 0 0 0 9.18 0C136 236.17 216 179.3 216 104a88.1 88.1 0 0 0-88-88m0 56a32 32 0 1 1-32 32a32 32 0 0 1 32-32"/></svg><span class="tool-btn-label">Nav points</span><kbd class="tool-btn-key">N</kbd></button>
+      <button class="tool-btn" data-tool="path" title="Connect nav points (J)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M228 200a28 28 0 0 1-54.83 8H72a48 48 0 0 1 0-96h96a24 24 0 0 0 0-48H72a8 8 0 0 1 0-16h96a40 40 0 0 1 0 80H72a32 32 0 0 0 0 64h101.17a28 28 0 0 1 54.83 8"/></svg><span class="tool-btn-label">Path</span><kbd class="tool-btn-key">J</kbd></button>
+      <button class="tool-btn" data-tool="area" title="Reflector and shielded areas (A)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M227.81 52.19a28 28 0 0 0-39.6 0a28 28 0 0 0-4 5L148 47.33a28 28 0 0 0-47.8-19.14A28 28 0 0 0 94.7 60L54.58 96.1a28 28 0 0 0-34.39 4.1a28 28 0 0 0 36.7 42.12l76.75 56.28a28 28 0 1 0 46.17-10.39a28 28 0 0 0-3.33-2.84L206.63 100h1.38a28 28 0 0 0 19.8-47.79Zm-66.42 127.86a28 28 0 0 0-18.29 5.64l-76.74-56.28A28.15 28.15 0 0 0 65.29 108l40.12-36.11a28 28 0 0 0 38.37-9.12L180 72.66a27.88 27.88 0 0 0 8.17 19.13a28.6 28.6 0 0 0 3.32 2.85Z"/></svg><span class="tool-btn-label">Area</span><kbd class="tool-btn-key">A</kbd></button>
+    </div>
+  </div>
+  <div class="sep"></div>
+  <div class="tgroup tg-relations">
+    <div class="tgroup-label">Relations</div>
+    <div class="tgroup-row">
+      <button class="tool-btn" data-tool="dist" title="Pin a distance (D)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="m237.66 133.66l-32 32A8 8 0 0 1 192 160v-24H64v24a8 8 0 0 1-13.66 5.66l-32-32a8 8 0 0 1 0-11.32l32-32A8 8 0 0 1 64 96v24h128V96a8 8 0 0 1 13.66-5.66l32 32a8 8 0 0 1 0 11.32"/></svg><span class="tool-btn-label">Dimension</span><kbd class="tool-btn-key">D</kbd></button>
+      <button class="tool-btn" data-tool="constraints" title="Horizontal, vertical, coincident (C)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M208 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16m-92.3 160.49a43.31 43.31 0 0 1-55-66.43l25.37-25.37a43.35 43.35 0 0 1 61.25 0a42.9 42.9 0 0 1 9.95 15.43a8 8 0 1 1-15 5.6a27.33 27.33 0 0 0-44.9-9.72L72 137.37a27.32 27.32 0 0 0 34.68 41.91a8 8 0 1 1 9 13.21Zm79.61-62.55l-25.37 25.37A43 43 0 0 1 139.32 168a43.35 43.35 0 0 1-40.53-28.12a8 8 0 1 1 15-5.6A27.35 27.35 0 0 0 139.28 152a27.14 27.14 0 0 0 19.32-8l25.4-25.37a27.32 27.32 0 0 0-34.68-41.91a8 8 0 1 1-9-13.21a43.32 43.32 0 0 1 55 66.43Z"/></svg><span class="tool-btn-label">Constrain</span><kbd class="tool-btn-key">C</kbd></button>
+      <button class="tool-btn" data-tool="pattern" title="Patterns (P)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 56v60a4 4 0 0 1-4 4h-76V44a4 4 0 0 1 4-4h60a16 16 0 0 1 16 16M116 40H56a16 16 0 0 0-16 16v60a4 4 0 0 0 4 4h76V44a4 4 0 0 0-4-4m96 96h-76v76a4 4 0 0 0 4 4h60a16 16 0 0 0 16-16v-60a4 4 0 0 0-4-4m-172 4v60a16 16 0 0 0 16 16h60a4 4 0 0 0 4-4v-76H44a4 4 0 0 0-4 4"/></svg><span class="tool-btn-label">Pattern</span><kbd class="tool-btn-key">P</kbd></button>
+    </div>
+  </div>
+  <div class="sep"></div>
+  <div class="tgroup tg-annotate">
+    <div class="tgroup-label">Annotate</div>
+    <div class="tgroup-row">
+      <button class="tool-btn" data-tool="annotate" title="Notes, areas and arrows for print (Y)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 48H40a16 16 0 0 0-16 16v160a15.84 15.84 0 0 0 9.25 14.5A16.05 16.05 0 0 0 40 240a15.9 15.9 0 0 0 10.25-3.78l.09-.07L83 208h133a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16m-56 104H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16m0-32H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16"/></svg><span class="tool-btn-label">Annotate</span><kbd class="tool-btn-key">Y</kbd></button>
+    </div>
+  </div>
+  <input type="file" id="fileInputLayers" accept=".smap,.json,application/json" multiple hidden>
+  <input type="file" id="fileInputProject" accept=".json,application/json" hidden>
+  <input type="file" id="fileInputSceneRobots" accept=".scene,.json,application/json" hidden>
+</header>
+
+<div class="layout">
+  <aside class="panel-left">
+    <button type="button" class="panel-handle" id="btnPanelLayers" title="Collapse / expand"><span class="ph-open">‹</span><span class="ph-shut">›</span></button>
+
 
     <div class="section">
       <div class="section-title" data-key="layers"><span>Layers <span id="layerCount" class="mono"></span></span><span class="chev">▾</span></div>
@@ -502,27 +788,34 @@
       <button class="btn" id="btnAddImageLayer" style="width:100%; margin-bottom:10px;">+ Add Background Image</button>
       <input type="file" id="fileInputImageLayer" accept="image/png,image/jpeg,image/jpg,.pdf,application/pdf" hidden>
       <div id="layersList"></div>
-      <div class="empty-hint" id="emptyHint">No layers yet. Click <b>+ Add Layer(s)</b> to load one or more .smap files, or <b>+ Add Background Image</b> to import a PNG/JPG/PDF site drawing to compare against — each becomes its own layer you can move, rotate, and edit independently.</div>
+      <div class="empty-hint" id="emptyHint">No layers yet. Add a .smap file or a background image.</div>
     </div>
 
     <div class="layer-detail" id="detailSection" hidden>
-      <div class="stat-line" id="detFileRow"><span>Source</span><b id="detFile" class="mono"></b></div>
-      <div class="stat-line" id="detPointsRow"><span>Scan pts</span><b id="detPoints" class="mono"></b></div>
-      <div class="stat-line" id="detRssiRow"><span>RSSI pts</span><b id="detRssi" class="mono"></b></div>
+      <div class="stat-line" id="detFileRow"><span>File</span><b id="detFile" class="mono"></b></div>
+      <div class="stat-line" id="detPointsRow"><span>Scan</span><b id="detPoints" class="mono"></b></div>
+      <div class="stat-line" id="detRssiRow"><span>RSSI</span><b id="detRssi" class="mono"></b></div>
       <div class="stat-line" id="detReflectorsRow"><span>Reflectors</span><b id="detReflectors" class="mono"></b></div>
       <div class="field-row" id="imgScaleRow" hidden><label for="imgScale">Scale (m/px)</label><input type="number" id="imgScale" min="0.0001" step="0.0001"></div>
-      <button class="btn" id="btnCalibrateImage" style="width:100%; margin-top:6px;" hidden>Set scale by drawing a line</button>
+      <button class="btn" id="btnCalibrateImage" style="width:100%; margin-top:6px;" hidden>Set scale</button>
       <div class="field-row" id="imgOpacityRow" hidden><label for="imgOpacity">Opacity</label><input type="range" id="imgOpacity" min="0.1" max="1" step="0.05" style="flex:1;"></div>
-      <div class="tool-hint" id="imgExportHint" hidden style="margin-bottom:8px;">Background image — for comparison only. Not included in .smap export, project save, or autosave; re-import it after reloading the page.</div>
+      <div class="tool-hint" id="imgExportHint" hidden style="margin-bottom:8px;">Reference only. Not saved or exported.</div>
       <div style="height:8px;"></div>
-      <div class="tool-hint" id="hiddenLayerHint" hidden style="margin-bottom:8px;">This layer is hidden — show it (checkbox above) to move, rotate, or edit it.</div>
+      <div class="tool-hint" id="hiddenLayerHint" hidden style="margin-bottom:8px;">Hidden. Tick its box to edit it.</div>
       <div class="field-row"><label for="fX">X (m)</label><input type="number" id="fX" step="0.01"></div>
       <div class="field-row"><label for="fY">Y (m)</label><input type="number" id="fY" step="0.01"></div>
       <div class="field-row"><label for="fRot">Rot (°)</label><input type="number" id="fRot" step="0.5"></div>
-      <button class="btn" id="btnResetTransform" style="width:100%;">Reset transform</button>
-      <button class="btn" id="btnBakeTransform" style="width:100%; margin-top:6px;" title="Keeps the layer exactly where it is on screen, but rewrites every point so the layer's own X/Y/Rot become 0 — makes the current orientation the new ground truth instead of an offset from raw 0.">Bake transform</button>
-      <button class="btn" id="btnExportThisLayer" style="width:100%; margin-top:6px;">Export this layer as .smap</button>
+      <button class="btn" id="btnResetTransform" style="width:100%;">Reset position</button>
+      <button class="btn" id="btnBakeTransform" style="width:100%; margin-top:6px;" title="Make the current position permanent (X, Y, Rot become 0)">Bake position</button>
+      <button class="btn" id="btnExportThisLayer" style="width:100%; margin-top:6px;">Export .smap</button>
     </div>
+
+  </aside>
+
+
+
+  <aside class="panel-right">
+    <button type="button" class="panel-handle" id="btnPanelTools" title="Collapse / expand"><span class="ph-open">›</span><span class="ph-shut">‹</span></button>
 
     <div class="section">
       <div class="section-title" data-key="tools"><span>Tool options</span><span class="chev">▾</span></div>
@@ -531,11 +824,11 @@
         <div class="row" style="gap:8px;">
           <span style="width:70px;">Click mode</span>
           <div class="shape-toggle">
-            <button type="button" class="shape-btn active" id="selectModeBasic" title="Click an object to see its basic info here, without switching tools">Basic</button>
-            <button type="button" class="shape-btn" id="selectModeFull" title="Click an object to jump straight into its full editing tool (drag curve handles, reshape areas, etc.)">Full edit</button>
+            <button type="button" class="shape-btn active" id="selectModeBasic" title="Show info only">Basic</button>
+            <button type="button" class="shape-btn" id="selectModeFull" title="Open the object's tool">Full edit</button>
           </div>
         </div>
-        <div class="tool-hint" id="selectFullEditHint" hidden style="margin-top:8px;">Clicking a nav point or area now switches straight into its tool. Reflectors and walls don't have a dedicated select-to-edit mode yet, so clicks on those still show basic info here.</div>
+        <div class="tool-hint" id="selectFullEditHint" hidden style="margin-top:8px;">Clicks open the object's own tool. Walls and reflectors show info here.</div>
         <div id="selectBasicInfo" class="field-card" hidden style="margin-top:8px;">
           <div class="label-sub" id="selectBasicLabel" style="margin-top:0;">—</div>
           <div class="field-row" id="selectBasicNameRow"><label for="selectBasicName">Name</label><input type="text" id="selectBasicName" class="mono"></div>
@@ -543,7 +836,7 @@
           <div class="field-row"><label for="selectBasicY">Y (m)</label><input type="number" id="selectBasicY" step="0.01"></div>
           <button class="btn danger" id="btnSelectBasicDelete" style="width:100%; margin-top:8px;">Delete</button>
         </div>
-        <div class="tool-hint" id="selectEmptyHint" style="margin-top:8px;">Click any nav point, path, area, reflector, or wall to select it.</div>
+        <div class="tool-hint" id="selectEmptyHint" style="margin-top:8px;">Click an object to select it.</div>
         <div class="label-sub" style="margin-top:14px;">Group select</div>
         <div class="field-row"><label for="groupSelLayer">Layer</label>
           <select id="groupSelLayer" style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:13px;"></select>
@@ -555,10 +848,10 @@
         <label class="check-inline"><input type="checkbox" id="groupSelReflectors"> Reflectors</label>
         <label class="check-inline"><input type="checkbox" id="groupSelWalls"> Walls</label>
         <div style="margin-top:8px; padding:6px 8px; border-radius:6px; border:1.5px solid var(--accent); background:var(--panel-2);">
-          <label class="check-inline" style="margin:0; font-weight:600; color:var(--accent);"><input type="checkbox" id="groupSelIncludeHidden"> Also select hidden objects</label>
+          <label class="check-inline" style="margin:0; font-weight:600; color:var(--accent);"><input type="checkbox" id="groupSelIncludeHidden"> Include hidden</label>
         </div>
         <button class="btn" id="btnGroupSelectAll" style="width:100%; margin-top:8px;">Select matching</button>
-        <div class="tool-hint" style="margin-top:8px;">Or drag a box over the canvas to select matching objects there — Shift+drag adds to the current selection.</div>
+        <div class="tool-hint" style="margin-top:8px;">Drag a box to select. Shift adds.</div>
         <div class="stat-line" id="groupSelResult" style="margin-top:8px;" hidden><span>Selected</span><b id="groupSelCount" class="mono">0</b></div>
         <button class="btn" id="btnGroupGroup" style="width:100%; margin-top:4px;" hidden>Group</button>
         <button class="btn" id="btnGroupUngroup" style="width:100%; margin-top:4px;" hidden>Ungroup</button>
@@ -588,8 +881,8 @@
         <div class="row">
           <span style="width:70px;">Mode</span>
           <div class="shape-toggle">
-            <button type="button" class="shape-btn active" id="lineModeEdit" title="Grab endpoints or delete existing lines">Edit</button>
-            <button type="button" class="shape-btn" id="lineModeDraw" title="Always start a new line, even over existing ones">Draw</button>
+            <button type="button" class="shape-btn active" id="lineModeEdit" title="Edit or delete lines">Edit</button>
+            <button type="button" class="shape-btn" id="lineModeDraw" title="Always draw a new line">Draw</button>
           </div>
         </div>
         <div class="row"><span style="width:70px;">Spacing</span><input type="number" id="drawSpacing" min="0.01" max="1" step="0.01" value="0.05"><span>m</span></div>
@@ -608,7 +901,7 @@
         <label class="check-inline"><input type="checkbox" id="selectNavPoints" checked> Nav points</label>
       </div>
       <div class="tool-options" id="opts-boxsplit" hidden>
-        <div class="tool-hint" id="splitHint">Drag out a 4-point selection. Drag any corner to reshape it — it doesn't have to stay a rectangle.</div>
+        <div class="tool-hint" id="splitHint">Drag a box, then drag its corners to reshape it.</div>
         <div class="stat-line" style="margin-top:8px;"><span>Selected</span><b id="splitCount" class="mono">0 items</b></div>
         <button class="btn primary" id="btnSplitCommit" style="width:100%; margin-top:6px;" disabled>Split into new layer</button>
         <button class="btn" id="btnSplitClear" style="width:100%; margin-top:6px;" hidden>Clear (Esc)</button>
@@ -619,23 +912,23 @@
         <label class="check-inline"><input type="checkbox" id="splitReflector" checked> Reflectors</label>
         <label class="check-inline"><input type="checkbox" id="splitManualLines" checked> Manual lines</label>
         <label class="check-inline"><input type="checkbox" id="splitNavPoints" checked> Nav points</label>
-        <div class="tool-hint" style="margin-top:8px;">A nav point only moves if every path touching it also has its other end inside the selection — otherwise it (and that path) stays put, so nothing ends up with a dangling connection.</div>
+        <div class="tool-hint" style="margin-top:8px;">A nav point moves only if all its paths are selected too.</div>
       </div>
       <div class="tool-options" id="opts-align" hidden>
         <div class="stat-line"><span>Line angle</span><b id="alignAngle" class="mono">–</b></div>
         <div class="row">
           <span style="width:52px;">Axis</span>
           <div class="shape-toggle">
-            <button type="button" class="shape-btn active" id="alignAxisX" title="Make the line horizontal">Align X</button>
-            <button type="button" class="shape-btn" id="alignAxisY" title="Make the line vertical">Align Y</button>
+            <button type="button" class="shape-btn active" id="alignAxisX" title="Horizontal">Align X</button>
+            <button type="button" class="shape-btn" id="alignAxisY" title="Vertical">Align Y</button>
           </div>
         </div>
         <button class="btn primary" id="btnAlignConfirm" style="width:100%; margin-top:8px;" disabled>Confirm</button>
         <button class="btn" id="btnAlignClear" style="width:100%; margin-top:6px;">Clear line</button>
       </div>
       <div class="tool-options" id="opts-calibrateImage" hidden>
-        <div class="tool-hint" style="margin-top:0;">Drag a line across something in the image whose real-world length you know (a door, a rack bay, a dimension on the drawing), then enter that length below.</div>
-        <div class="stat-line"><span>Line length (current scale)</span><b id="calibrateLineLength" class="mono">–</b></div>
+        <div class="tool-hint" style="margin-top:0;">Drag across something of known length, then enter it.</div>
+        <div class="stat-line"><span>Line length</span><b id="calibrateLineLength" class="mono">–</b></div>
         <div class="field-row"><label for="calibrateRealLength">Real length (m)</label><input type="number" id="calibrateRealLength" min="0.0001" step="0.01"></div>
         <button class="btn primary" id="btnCalibrateApply" style="width:100%; margin-top:8px;" disabled>Apply</button>
         <button class="btn" id="btnCalibrateClear" style="width:100%; margin-top:6px;">Clear line</button>
@@ -644,32 +937,32 @@
         <div class="row">
           <span style="width:52px;">Axis</span>
           <div class="shape-toggle">
-            <button type="button" class="shape-btn" id="distAxisH" title="Always horizontal distance (dx) — used when the first click is a nav point">↔ dx</button>
-            <button type="button" class="shape-btn" id="distAxisV" title="Always vertical distance (dy) — used when the first click is a nav point">↕ dy</button>
-            <button type="button" class="shape-btn active" id="distAxisSmart" title="Smart: dx or dy is picked from whichever way your mouse has moved more while referencing">Smart</button>
+            <button type="button" class="shape-btn" id="distAxisH" title="Horizontal distance (dx)">↔ dx</button>
+            <button type="button" class="shape-btn" id="distAxisV" title="Vertical distance (dy)">↕ dy</button>
+            <button type="button" class="shape-btn active" id="distAxisSmart" title="dx or dy, from the mouse direction">Smart</button>
           </div>
         </div>
-        <div class="tool-hint" id="distHint" style="margin-top:8px;">Click an area edge, a nav point, or a reflector to pin it. Then click a nav point, reflector, scan point, or parallel edge to reference. Esc cancels.</div>
+        <div class="tool-hint" id="distHint" style="margin-top:8px;">Click what to pin, then what to measure from. Esc cancels.</div>
       </div>
       <div class="tool-options" id="opts-constraints" hidden>
-        <div class="tool-hint" id="constraintsHint" style="margin-top:0;">Click points, reflectors, or a bezier control handle to select them (click again to deselect). Select 2+, or a single control handle, to enable Horizontal/Vertical/Coincident below.</div>
+        <div class="tool-hint" id="constraintsHint" style="margin-top:0;">Select 2+ points, or one handle, then pick a relation.</div>
         <div class="row" style="gap:8px; margin-top:8px;">
-          <button type="button" class="shape-btn" id="relBtnHFixed" disabled title="Make selection Horizontal (H)">— Horizontal</button>
-          <button type="button" class="shape-btn" id="relBtnVFixed" disabled title="Make selection Vertical (V)">| Vertical</button>
-          <button type="button" class="shape-btn" id="relBtnOFixed" disabled title="Make selection Coincident (O)">&#8853; Coincident</button>
+          <button type="button" class="shape-btn" id="relBtnHFixed" disabled title="Horizontal (H)">— Horizontal</button>
+          <button type="button" class="shape-btn" id="relBtnVFixed" disabled title="Vertical (V)">| Vertical</button>
+          <button type="button" class="shape-btn" id="relBtnOFixed" disabled title="Coincident (O)">&#8853; Coincident</button>
         </div>
         <div class="row" style="gap:8px; margin-top:8px;">
-          <button type="button" class="shape-btn" id="relBtnLock" disabled title="Lock the selected point(s) in place — click again on a locked point to unlock">🔒 Fixed</button>
+          <button type="button" class="shape-btn" id="relBtnLock" disabled title="Fix in place (click again to unfix)">🔒 Fixed</button>
         </div>
-        <div class="tool-hint" style="margin-top:8px;">A fixed point can't be dragged or pulled by other relations. Right-click a fixed point (or its 🔒 badge) to unlock it, or select it and click Fixed again.</div>
+        <div class="tool-hint" style="margin-top:8px;">Fixed points can't move. Right-click one to unfix it.</div>
         <div class="stat-line" style="margin-top:8px;"><span>Relations in project</span><b id="relCount" class="mono">0</b></div>
         <button class="btn danger" id="btnDeleteAllRelations" style="width:100%; margin-top:6px;">Delete all relations</button>
       </div>
       <div class="tool-options" id="opts-pattern" hidden>
-        <div class="tool-hint" id="patternHint" style="margin-top:0;">Click a nav point to start a new pattern from it, or click an existing pattern's seed/instance to select it. Click a path to pattern it onto other paths. Drag a linear instance to override its own step. Right-click an instance/cell (including a faded skipped one) to skip/un-skip it.</div>
+        <div class="tool-hint" id="patternHint" style="margin-top:0;">Click a nav point to start a pattern, or a path to copy its shape. Right-click an instance to skip it.</div>
         <div id="patDraftBox" hidden>
           <div class="stat-line" style="margin-top:8px;"><span>Seed</span><b id="patDraftSeed" class="mono"></b></div>
-          <div class="stat-line" id="patDraftGroupStat" hidden title="This point is part of a Rigid Group -- every instance will also get a copy of the rest of the group, moved together as a unit"><span>Group</span><b id="patDraftGroupCount" class="mono"></b></div>
+          <div class="stat-line" id="patDraftGroupStat" hidden title="In a rigid group: each instance copies the group"><span>Group</span><b id="patDraftGroupCount" class="mono"></b></div>
           <div class="row" style="gap:8px; margin-top:6px;">
             <span style="width:52px;">Type</span>
             <div class="shape-toggle">
@@ -694,9 +987,9 @@
                   <button type="button" class="shape-btn" id="patDraftAxisBoth">Both</button>
                 </div>
               </div>
-              <div class="field-row" id="patDraftDxRow"><input type="checkbox" id="patDraftDxOn" title="Editable (uncheck to compute dx from dy + angle)" style="margin-right:4px;"><label for="patDraftDx">dx</label><input type="number" id="patDraftDx" step="0.01" value="1"></div>
-              <div class="field-row" id="patDraftDyRow" hidden><input type="checkbox" id="patDraftDyOn" title="Editable (uncheck to compute dy from dx + angle)" style="margin-right:4px;"><label for="patDraftDy">dy</label><input type="number" id="patDraftDy" step="0.01" value="0"></div>
-              <div class="field-row" id="patDraftAngleRow" hidden><input type="checkbox" id="patDraftAngleOn" title="Editable (uncheck to compute angle from dx + dy)" style="margin-right:4px;"><label for="patDraftAngle">Angle (°)</label><input type="number" id="patDraftAngle" step="0.5"></div>
+              <div class="field-row" id="patDraftDxRow"><input type="checkbox" id="patDraftDxOn" title="Uncheck to compute from dy and angle" style="margin-right:4px;"><label for="patDraftDx">dx</label><input type="number" id="patDraftDx" step="0.01" value="1"></div>
+              <div class="field-row" id="patDraftDyRow" hidden><input type="checkbox" id="patDraftDyOn" title="Uncheck to compute from dx and angle" style="margin-right:4px;"><label for="patDraftDy">dy</label><input type="number" id="patDraftDy" step="0.01" value="0"></div>
+              <div class="field-row" id="patDraftAngleRow" hidden><input type="checkbox" id="patDraftAngleOn" title="Uncheck to compute from dx and dy" style="margin-right:4px;"><label for="patDraftAngle">Angle (°)</label><input type="number" id="patDraftAngle" step="0.5"></div>
             </div>
             <div id="patDraftWallFields" hidden>
               <div class="row" style="gap:8px; margin-top:6px;">
@@ -714,18 +1007,18 @@
                   <button type="button" class="shape-btn active" id="patDraftScopePiecewise">Piecewise</button>
                 </div>
               </div>
-              <label class="check-inline" style="margin-top:4px;"><input type="checkbox" id="patDraftWallContinuous"> Stitch continuously (LSE only)</label>
+              <label class="check-inline" style="margin-top:4px;"><input type="checkbox" id="patDraftWallContinuous"> Continuous (LSE)</label>
               <div class="field-row"><label for="patDraftWallWidth">Window (m)</label><input type="number" id="patDraftWallWidth" step="0.5" min="0.5" value="4"></div>
               <div class="field-row"><label for="patDraftWallBand">Band (m)</label><input type="number" id="patDraftWallBand" step="0.05" min="0.05" value="0.5"></div>
               <div class="field-row"><label for="patDraftWallOffset">Offset (m)</label><input type="number" id="patDraftWallOffset" step="0.01" value="0"></div>
               <div class="field-row"><label for="patDraftWallSpacing">Spacing (m)</label><input type="number" id="patDraftWallSpacing" step="0.01" value="1"></div>
               <label class="check-inline" style="margin-top:4px;"><input type="checkbox" id="patDraftHeadingFollowsWall"> Heading follows wall</label>
               <button type="button" class="btn" id="btnPatDraftPickWall" style="width:100%; margin-top:8px;">Pick wall…</button>
-              <div class="tool-hint" id="patDraftWallPickHint" hidden style="margin-top:6px;">Click points along the wall, in order (including across any gaps). Enter or Done to finish, Esc to cancel.</div>
+              <div class="tool-hint" id="patDraftWallPickHint" hidden style="margin-top:6px;">Click along the wall, in order. Enter to finish, Esc to cancel.</div>
               <button type="button" class="btn primary" id="btnPatDraftPickWallDone" style="width:100%; margin-top:6px;" hidden>Done</button>
               <button type="button" class="btn" id="btnPatDraftRefitWall" style="width:100%; margin-top:6px;" disabled>Refit wall</button>
               <div class="stat-line" style="margin-top:8px;"><span>Max deviation from straight</span><b id="patDraftWallDeviation" class="mono">—</b></div>
-              <div class="tool-hint" id="patDraftWallWarning" hidden style="margin-top:6px; color:var(--danger);">Some instances extend beyond the fitted wall and are extrapolated (shown in red).</div>
+              <div class="tool-hint" id="patDraftWallWarning" hidden style="margin-top:6px; color:var(--danger);">Red instances run past the wall's end.</div>
             </div>
             <div class="field-row"><label for="patDraftCount">Count</label><input type="number" id="patDraftCount" step="1" min="1" value="3"></div>
           </div>
@@ -742,7 +1035,7 @@
         </div>
         <div id="patSelBox" hidden>
           <div class="stat-line" style="margin-top:8px;"><span>Seed</span><b id="patSelSeed" class="mono"></b></div>
-          <div class="stat-line" id="patSelGroupStat" hidden title="This pattern's seed is part of a Rigid Group -- every instance also carries a copy of the rest of the group"><span>Group</span><b id="patSelGroupCount" class="mono"></b></div>
+          <div class="stat-line" id="patSelGroupStat" hidden title="Seed is in a rigid group: instances copy it"><span>Group</span><b id="patSelGroupCount" class="mono"></b></div>
           <div class="row" style="gap:8px; margin-top:6px;">
             <span style="width:52px;">Follow</span>
             <div class="shape-toggle">
@@ -759,9 +1052,9 @@
                 <button type="button" class="shape-btn" id="patSelAxisBoth">Both</button>
               </div>
             </div>
-            <div class="field-row" id="patSelDxRow"><input type="checkbox" id="patSelDxOn" title="Editable (uncheck to compute dx from dy + angle)" style="margin-right:4px;"><label for="patSelDx">dx</label><input type="number" id="patSelDx" step="0.01"></div>
-            <div class="field-row" id="patSelDyRow"><input type="checkbox" id="patSelDyOn" title="Editable (uncheck to compute dy from dx + angle)" style="margin-right:4px;"><label for="patSelDy">dy</label><input type="number" id="patSelDy" step="0.01"></div>
-            <div class="field-row" id="patSelAngleRow" hidden><input type="checkbox" id="patSelAngleOn" title="Editable (uncheck to compute angle from dx + dy)" style="margin-right:4px;"><label for="patSelAngle">Angle (°)</label><input type="number" id="patSelAngle" step="0.5"></div>
+            <div class="field-row" id="patSelDxRow"><input type="checkbox" id="patSelDxOn" title="Uncheck to compute from dy and angle" style="margin-right:4px;"><label for="patSelDx">dx</label><input type="number" id="patSelDx" step="0.01"></div>
+            <div class="field-row" id="patSelDyRow"><input type="checkbox" id="patSelDyOn" title="Uncheck to compute from dx and angle" style="margin-right:4px;"><label for="patSelDy">dy</label><input type="number" id="patSelDy" step="0.01"></div>
+            <div class="field-row" id="patSelAngleRow" hidden><input type="checkbox" id="patSelAngleOn" title="Uncheck to compute from dx and dy" style="margin-right:4px;"><label for="patSelAngle">Angle (°)</label><input type="number" id="patSelAngle" step="0.5"></div>
           </div>
           <div id="patSelWallFields" hidden>
             <div class="row" style="gap:8px; margin-top:6px;">
@@ -779,23 +1072,23 @@
                 <button type="button" class="shape-btn" id="patSelScopePiecewise">Piecewise</button>
               </div>
             </div>
-            <label class="check-inline" style="margin-top:4px;"><input type="checkbox" id="patSelWallContinuous"> Stitch continuously (LSE only)</label>
+            <label class="check-inline" style="margin-top:4px;"><input type="checkbox" id="patSelWallContinuous"> Continuous (LSE)</label>
             <div class="field-row"><label for="patSelWallWidth">Window (m)</label><input type="number" id="patSelWallWidth" step="0.5" min="0.5"></div>
             <div class="field-row"><label for="patSelWallBand">Band (m)</label><input type="number" id="patSelWallBand" step="0.05" min="0.05"></div>
             <div class="field-row"><label for="patSelWallOffset">Offset (m)</label><input type="number" id="patSelWallOffset" step="0.01"></div>
             <div class="field-row"><label for="patSelWallSpacing">Spacing (m)</label><input type="number" id="patSelWallSpacing" step="0.01"></div>
             <label class="check-inline" style="margin-top:4px;"><input type="checkbox" id="patSelHeadingFollowsWall"> Heading follows wall</label>
             <button type="button" class="btn" id="btnPatSelPickWall" style="width:100%; margin-top:8px;">Pick wall…</button>
-            <div class="tool-hint" id="patSelWallPickHint" hidden style="margin-top:6px;">Click points along the wall, in order (including across any gaps). Enter or Done to finish, Esc to cancel.</div>
+            <div class="tool-hint" id="patSelWallPickHint" hidden style="margin-top:6px;">Click along the wall, in order. Enter to finish, Esc to cancel.</div>
             <button type="button" class="btn primary" id="btnPatSelPickWallDone" style="width:100%; margin-top:6px;" hidden>Done</button>
             <button type="button" class="btn" id="btnPatSelRefitWall" style="width:100%; margin-top:6px;">Refit wall</button>
             <div class="stat-line" style="margin-top:8px;"><span>Max deviation from straight</span><b id="patSelWallDeviation" class="mono">—</b></div>
-            <div class="tool-hint" id="patSelWallWarning" hidden style="margin-top:6px; color:var(--danger);">Some instances extend beyond the fitted wall and are extrapolated (shown in red).</div>
+            <div class="tool-hint" id="patSelWallWarning" hidden style="margin-top:6px; color:var(--danger);">Red instances run past the wall's end.</div>
           </div>
           <div class="field-row"><label for="patSelCount">Count</label><input type="number" id="patSelCount" step="1" min="0"></div>
           <div class="stat-line"><span>Overridden instances</span><b id="patSelOverrideCount" class="mono"></b></div>
           <div class="stat-line"><span>Skipped instances</span><b id="patSelSkipCount" class="mono"></b></div>
-          <button class="btn" id="btnPatSelResetOverrides" style="width:100%; margin-top:8px;">Reset all instance overrides</button>
+          <button class="btn" id="btnPatSelResetOverrides" style="width:100%; margin-top:8px;">Reset overrides</button>
           <button class="btn" id="btnPatSelUnskipAll" style="width:100%; margin-top:6px;">Un-skip all instances</button>
           <button class="btn" id="btnPatSelNaming" style="width:100%; margin-top:6px;">Naming…</button>
           <button class="btn" id="btnPatSelConnect" style="width:100%; margin-top:6px;">Connect…</button>
@@ -803,7 +1096,7 @@
         </div>
         <div id="gridSelBox" hidden>
           <div class="stat-line" style="margin-top:8px;"><span>Seed</span><b id="gridSelSeed" class="mono"></b></div>
-          <div class="stat-line" id="gridSelGroupStat" hidden title="This grid's seed is part of a Rigid Group -- every cell also carries a copy of the rest of the group"><span>Group</span><b id="gridSelGroupCount" class="mono"></b></div>
+          <div class="stat-line" id="gridSelGroupStat" hidden title="Seed is in a rigid group: cells copy it"><span>Group</span><b id="gridSelGroupCount" class="mono"></b></div>
           <div class="field-row"><label for="gridSelDx">dx</label><input type="number" id="gridSelDx" step="0.01"></div>
           <div class="field-row"><label for="gridSelDy">dy</label><input type="number" id="gridSelDy" step="0.01"></div>
           <div class="field-row"><label for="gridSelCountX">Columns</label><input type="number" id="gridSelCountX" step="1" min="1"></div>
@@ -820,20 +1113,20 @@
         </div>
         <div id="pathPatBox" hidden>
           <div class="label-sub" style="margin-top:8px;">Path pattern</div>
-          <div class="tool-hint" id="pathPatternHint" style="margin-top:0;">Click a path to use it as a pattern source. Other paths you click afterward copy its shape and direction/movestyle, live.</div>
-          <div class="stat-line"><span>Source</span><b id="pathPatSourceLabel" class="mono"></b></div>
+          <div class="tool-hint" id="pathPatternHint" style="margin-top:0;">Click a path to copy its shape onto others.</div>
+          <div class="stat-line"><span>File</span><b id="pathPatSourceLabel" class="mono"></b></div>
           <div class="stat-line" id="pathPatternTargetCountStat" hidden><span>Targets</span><b id="pathPatternTargetCount" class="mono"></b></div>
           <div class="stat-line" id="pathPatternSourceStat" hidden><span>Patterned from</span><b id="pathPatternSourceLabel" class="mono"></b></div>
-          <div class="tool-hint" id="pathPatternArmedHint" hidden style="margin-top:4px;">Click other paths to add them as targets. Click empty space or press Done to finish.</div>
-          <label class="check-inline" id="pathPatternBoxSelectRow" hidden style="margin-top:6px;"><input type="checkbox" id="pathPatternBoxSelect" title="While on, dragging on empty canvas draws a box instead of clicking one path at a time -- every path it touches is added as a target"> Box select</label>
+          <div class="tool-hint" id="pathPatternArmedHint" hidden style="margin-top:4px;">Click paths to add them. Done to finish.</div>
+          <label class="check-inline" id="pathPatternBoxSelectRow" hidden style="margin-top:6px;"><input type="checkbox" id="pathPatternBoxSelect" title="Drag a box to add paths"> Box select</label>
           <button class="btn" id="btnPathPatternDone" style="width:100%; margin-top:4px;" hidden>Done adding targets</button>
-          <button class="btn danger" id="btnPathPatternClear" style="width:100%; margin-top:4px;" hidden title="Every target keeps its current shape as its own independent path -- stops copying the source, but nothing is removed">Unlink pattern</button>
-          <button class="btn danger" id="btnPathPatternDelete" style="width:100%; margin-top:4px;" hidden title="Removes every target path entirely. The source path itself is untouched">Delete pattern</button>
+          <button class="btn danger" id="btnPathPatternClear" style="width:100%; margin-top:4px;" hidden title="Keep the shapes, stop copying">Unlink pattern</button>
+          <button class="btn danger" id="btnPathPatternDelete" style="width:100%; margin-top:4px;" hidden title="Delete all target paths">Delete pattern</button>
           <button class="btn danger" id="btnPathPatternDetach" style="width:100%; margin-top:4px;" hidden>Un-pattern this path</button>
         </div>
       </div>
       <div class="tool-options" id="opts-annotate" hidden>
-        <div class="tool-hint" id="annoHint" style="margin-top:0;">Click to place a text label, or drag to draw an area / arrow. Click an existing annotation (any type) to select it — drag its handles to reshape, drag its body to move. None of this is reachable except with this tool active.</div>
+        <div class="tool-hint" id="annoHint" style="margin-top:0;">Click for text, drag for an area or arrow.</div>
         <div class="row" style="gap:8px; margin-top:6px;">
           <div class="shape-toggle">
             <button type="button" class="shape-btn active" id="annoModeText">Text</button>
@@ -852,8 +1145,8 @@
             <button type="button" class="shape-btn" id="newPointTypeCP" title="Charge Point">Charge</button>
             <button type="button" class="shape-btn" id="newPointTypeAP" title="Action Point">Action</button>
             <button type="button" class="shape-btn" id="newPointTypePP" title="Park Point">Park</button>
-            <button type="button" class="shape-btn" id="newPointTypeStation" title="Station: an Action Point with a Location Mark fixed ahead of it, linked by one-way paths">Station</button>
-            <button type="button" class="shape-btn" id="newPointTypePickup" title="Pickup: a Station with a second, farther Location Mark attached to the first one">Pickup</button>
+            <button type="button" class="shape-btn" id="newPointTypeStation" title="Action Point with a Location Mark ahead">Station</button>
+            <button type="button" class="shape-btn" id="newPointTypePickup" title="Station with a second, farther mark">Pickup</button>
           </div>
         </div>
         <div id="stationPickupFields" class="field-card new-point-fields" hidden>
@@ -880,16 +1173,16 @@
           <span style="width:70px;">New area</span>
           <div class="shape-toggle">
             <button type="button" class="shape-btn active" id="newAreaTypeReflector" title="Reflector Area">Reflector</button>
-            <button type="button" class="shape-btn" id="newAreaTypeShielded" title="Shielded Area: laser readings inside it are ignored">Shielded</button>
+            <button type="button" class="shape-btn" id="newAreaTypeShielded" title="Laser ignored inside">Shielded</button>
           </div>
         </div>
       </div>
       <div class="tool-options" id="opts-path" hidden>
-        <div class="tool-hint" id="pathToolHint" style="margin-top:0;">Drag from one nav point to another to add a path with these settings. Click an existing path to select/edit it, or drag its handles to reshape it.</div>
+        <div class="tool-hint" id="pathToolHint" style="margin-top:0;">Drag between points to add a path. Click a path to edit it.</div>
         <div class="row" style="gap:8px; margin-top:8px;">
           <span style="width:70px;">New path</span>
           <div class="shape-toggle">
-            <button type="button" class="shape-btn active" id="newPathDirBoth" title="Both curve objects exist, A→B and B→A">Two way</button>
+            <button type="button" class="shape-btn active" id="newPathDirBoth" title="A→B and B→A">Two way</button>
             <button type="button" class="shape-btn" id="newPathDirFwd" title="Only A→B exists">One way</button>
             <button type="button" class="shape-btn" id="newPathDirBwd" title="Only B→A exists">One way (rev)</button>
           </div>
@@ -937,7 +1230,7 @@
       <button class="btn danger" id="btnDeleteNavPoint" style="width:100%;">Delete nav point</button>
 
       <div class="label-sub" style="margin-top:10px;">Dimension constraints</div>
-      <div id="navPtDimHint" class="tool-hint" style="margin-top:0;">Use the Dimension tool (D) to pin this point's X or Y position.</div>
+      <div id="navPtDimHint" class="tool-hint" style="margin-top:0;">Pin X or Y with the Dimension tool (D).</div>
       <div id="navPtDimX" hidden>
         <div class="stat-line"><span>X pinned to</span><b id="navPtDimXAnchor" class="mono"></b></div>
         <div class="field-row"><label for="navPtDimXOffset">dx</label><input type="number" id="navPtDimXOffset" step="0.01"></div>
@@ -955,7 +1248,7 @@
       <div class="stat-line"><span>Name</span><b id="pathName" class="mono"></b></div>
       <div class="field-row"><label>Connection</label>
         <div class="shape-toggle">
-          <button type="button" class="shape-btn" id="pathConnBoth" title="Both curve objects exist, A→B and B→A">Two way</button>
+          <button type="button" class="shape-btn" id="pathConnBoth" title="A→B and B→A">Two way</button>
           <button type="button" class="shape-btn" id="pathConnFwd" title="Only A→B exists">One way</button>
           <button type="button" class="shape-btn" id="pathConnBwd" title="Only B→A exists">One way (rev)</button>
         </div>
@@ -963,13 +1256,13 @@
       <div class="field-card">
       <div class="label-sub" style="color:var(--accent);"><span id="pathFwdLabel" class="mono"></span></div>
       <div class="field-row"><label for="pathFwdDirection">Direction</label>
-        <select id="pathFwdDirection" title="Robot orientation while following this curve (0=nose-first, 1=reversing). A path is two-way because both curve objects exist, not because of this value." style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:13px;">
+        <select id="pathFwdDirection" title="0 = forwards, 1 = reversing" style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:13px;">
           <option value="0">0 — Forward</option>
           <option value="1">1 — Backward</option>
         </select>
       </div>
       <div class="field-row" style="margin-bottom:0;"><label for="pathFwdMovestyle">Movestyle</label>
-        <select id="pathFwdMovestyle" title="Navigation mode for this segment (order per SEER RoboShop manual v1.1.0; exact integer mapping not confirmed by the manual text)." style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:13px;">
+        <select id="pathFwdMovestyle" title="Navigation mode for this segment" style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:13px;">
           <option value="0">0 — Fixed path</option>
           <option value="1">1 — Autonomous navigation</option>
           <option value="2">2 — Shape navigation</option>
@@ -981,13 +1274,13 @@
       <div class="field-card" id="pathBwdSection">
       <div class="label-sub" style="color:var(--accent);"><span id="pathBwdLabel" class="mono"></span></div>
       <div class="field-row"><label for="pathBwdDirection">Direction</label>
-        <select id="pathBwdDirection" title="Robot orientation while following this curve (0=nose-first, 1=reversing). A path is two-way because both curve objects exist, not because of this value." style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:13px;">
+        <select id="pathBwdDirection" title="0 = forwards, 1 = reversing" style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:13px;">
           <option value="0">0 — Forward</option>
           <option value="1">1 — Backward</option>
         </select>
       </div>
       <div class="field-row" style="margin-bottom:0;"><label for="pathBwdMovestyle">Movestyle</label>
-        <select id="pathBwdMovestyle" title="Navigation mode for this segment (order per SEER RoboShop manual v1.1.0; exact integer mapping not confirmed by the manual text)." style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:13px;">
+        <select id="pathBwdMovestyle" title="Navigation mode for this segment" style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:13px;">
           <option value="0">0 — Fixed path</option>
           <option value="1">1 — Autonomous navigation</option>
           <option value="2">2 — Shape navigation</option>
@@ -998,7 +1291,7 @@
       </div>
       <div class="stat-line" id="pathSelPatternSourceStat" hidden><span>Patterned from</span><b id="pathSelPatternSourceLabel" class="mono"></b></div>
       <div class="stat-line" id="pathSelPatternTargetCountStat" hidden><span>Pattern targets</span><b id="pathSelPatternTargetCount" class="mono"></b></div>
-      <div class="tool-hint" id="pathSelPatternHint" hidden style="margin-top:4px;">Build/edit this path's pattern from the Pattern tool.</div>
+      <div class="tool-hint" id="pathSelPatternHint" hidden style="margin-top:4px;">Edit with the Pattern tool.</div>
       <button class="btn" id="btnSplitPath" style="width:100%; margin-top:6px;">Split into two one-way paths</button>
       <button class="btn danger" id="btnDeletePath" style="width:100%; margin-top:6px;">Delete path</button>
       <button class="btn danger" id="btnDeletePathFwd" style="width:100%; margin-top:6px;">Delete forward only</button>
@@ -1032,7 +1325,7 @@
         <input type="number" id="areaHeight" step="0.01">
         <span id="areaHeightDerived" class="mono" hidden></span>
       </div>
-      <label class="check-inline" style="margin-bottom:10px;" title="Prevents dragging the body, corners, or rotate handle. X/Y/Width/Height fields and the Dimension tool still work."><input type="checkbox" id="areaLocked"> Lock position</label>
+      <label class="check-inline" style="margin-bottom:10px;" title="Locks dragging; fields still work"><input type="checkbox" id="areaLocked"> Lock position</label>
       <div class="field-row">
         <label for="areaColorStroke">Colors</label>
         <input type="color" id="areaColorStroke" class="layer-color-input" title="Outline color">
@@ -1049,7 +1342,7 @@
       <button class="btn danger" id="btnDeleteArea" style="width:100%;">Delete area</button>
 
       <div class="label-sub" style="margin-top:10px;">Selected edge <span id="areaEdgeName" class="mono"></span></div>
-      <div id="areaEdgeNone" class="tool-hint" style="margin-top:0;">Click an edge, then use the Dimension tool (D) to pin it to a point or another edge.</div>
+      <div id="areaEdgeNone" class="tool-hint" style="margin-top:0;">Select an edge, then pin it with Dimension (D).</div>
       <div id="areaEdgeConstrained" hidden>
         <div class="stat-line"><span>Pinned to</span><b id="areaEdgeAnchorLabel" class="mono"></b></div>
         <div class="field-row"><label id="areaEdgeOffsetLabel" for="areaEdgeOffset">dx</label><input type="number" id="areaEdgeOffset" step="0.01"></div>
@@ -1057,100 +1350,11 @@
       </div>
       <div id="areaEdgeMsg" class="tool-hint" hidden style="margin-top:6px; color:var(--danger);"></div>
 
-      <div class="tool-hint" style="margin-top:8px;">Drag inside a rectangle to move it. Drag a corner to resize. Drag the handle off a corner to rotate. Drag on empty space to draw a new rectangle. A pinned edge can't be resized or rotated freely — unpin first.</div>
+      <div class="tool-hint" style="margin-top:8px;">Drag to move, corners to resize, the handle to rotate. Unpin edges first.</div>
     </div>
-
   </aside>
 
   <div class="main-col">
-<header>
-  <div class="tgroup">
-    <div class="tgroup-label">Select</div>
-    <div class="tgroup-row">
-      <button class="tool-btn" data-tool="select" title="Select &amp; edit (S)"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M5 3l0 16 4-4 3 6 2-1-3-6 6 0z"></path></svg><span class="tool-btn-label">Select (S)</span></button>
-    </div>
-  </div>
-  <div class="sep"></div>
-  <div class="tgroup">
-    <div class="tgroup-label">Transform</div>
-    <div class="tgroup-row">
-      <button class="tool-btn" data-tool="pan" title="Pan (H, or hold Space)"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v18M3 12h18M12 3l-3 3M12 3l3 3M12 21l-3-3M12 21l3-3M3 12l3-3M3 12l3 3M21 12l-3-3M21 12l-3 3"></path></svg><span class="tool-btn-label">Pan (H)</span></button>
-      <button class="tool-btn" data-tool="move" title="Move layer (V)"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><circle cx="9" cy="6" r="1.8"></circle><circle cx="15" cy="6" r="1.8"></circle><circle cx="9" cy="12" r="1.8"></circle><circle cx="15" cy="12" r="1.8"></circle><circle cx="9" cy="18" r="1.8"></circle><circle cx="15" cy="18" r="1.8"></circle></svg><span class="tool-btn-label">Move (V)</span></button>
-      <button class="tool-btn" data-tool="rotate" title="Rotate layer (R)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12a8 8 0 1 0 2.6-5.9"></path><path d="M3 3v5h5"></path></svg><span class="tool-btn-label">Rotate (R)</span></button>
-      <button class="tool-btn" data-tool="align" title="Draw a line, then align the layer's axis to it (G)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 2v20M17 2v20M9 12h6M15 12l-2-2M15 12l-2 2"></path></svg><span class="tool-btn-label">Align (G)</span></button>
-    </div>
-  </div>
-  <div class="sep"></div>
-  <div class="tgroup">
-    <div class="tgroup-label">Edit</div>
-    <div class="tgroup-row">
-      <button class="tool-btn" data-tool="erase" title="Erase points (E)"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M6 18 10 8 20 8 16 18Z"></path><path d="M9 12h10"></path></svg><span class="tool-btn-label">Erase (E)</span></button>
-      <button class="tool-btn" data-tool="draw" title="Draw wall line (L)"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M14 4l4 4M3 21l3-1 11-11-3-3L3 17z"></path></svg><span class="tool-btn-label">Draw (L)</span></button>
-      <button class="tool-btn" data-tool="reflector" title="Add reflector (K)"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"></circle><circle cx="12" cy="12" r="2.6" fill="currentColor" stroke="none"></circle></svg><span class="tool-btn-label">Reflect. (K)</span></button>
-      <button class="tool-btn" data-tool="boxerase" title="Box erase: rectangle select and delete (B)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 3"><rect x="4" y="4" width="16" height="16" rx="1"></rect></svg><span class="tool-btn-label">Box Erase (B)</span></button>
-      <button class="tool-btn" data-tool="boxsplit" title="Drag out a 4-point selection (drag any corner to reshape it), then press Split to move everything inside it into a new layer (U)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="10" height="16" rx="1" stroke-dasharray="3 3"></rect><path d="M15 8h6M18 5l3 3-3 3" stroke-dasharray="none"></path></svg><span class="tool-btn-label">Split (U)</span></button>
-    </div>
-  </div>
-  <div class="sep"></div>
-  <div class="tgroup">
-    <div class="tgroup-label">Survey</div>
-    <div class="tgroup-row">
-      <button class="tool-btn" data-tool="measure" title="Measure distance (M)"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="2" y="9" width="20" height="6" rx="1"></rect><path d="M6 9v3M10 9v3M14 9v3M18 9v3"></path></svg><span class="tool-btn-label">Ruler (M)</span></button>
-      <button class="tool-btn" data-tool="nav" title="Add / move nav points, drag curve handles. Shift-drag from one nav point to another to add a path between them (N)"><svg viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="9" width="13" height="8" rx="2.5" stroke="currentColor" stroke-width="1"></rect><path d="M17 10.5 21 12.5 17 14.5Z"></path></svg><span class="tool-btn-label">Nav Pts (N)</span></button>
-      <button class="tool-btn" data-tool="path" title="Dedicated path tool: drag between nav points to connect them (no Shift needed), click a path to select/edit it (J)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="19" r="2.4" fill="currentColor" stroke="none"></circle><circle cx="19" cy="5" r="2.4" fill="currentColor" stroke="none"></circle><path d="M6.5 17.5 Q12 12 17.5 6.5"></path></svg><span class="tool-btn-label">Path (J)</span></button>
-      <button class="tool-btn" data-tool="area" title="Draw / reshape / rotate reflector and shielded areas (A)"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3 21 9.5 17.8 20 6.2 20 3 9.5Z"></path></svg><span class="tool-btn-label">Area (A)</span></button>
-    </div>
-  </div>
-  <div class="sep"></div>
-  <div class="tgroup">
-    <div class="tgroup-label">Relations</div>
-    <div class="tgroup-row">
-      <button class="tool-btn" data-tool="dist" title="Pin a horizontal/vertical distance between an area edge, nav point, reflector, or bezier control handle and a reference (D)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7v10M20 7v10M4 12h16M7 12l-2-2M7 12l-2 2M17 12l2-2M17 12l2 2"></path></svg><span class="tool-btn-label">Dimension (D)</span></button>
-      <button class="tool-btn" data-tool="constraints" title="Select 2+ points (or one bezier handle) and make them Horizontal/Vertical/Coincident (C)"><svg viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.35" stroke="currentColor" stroke-width="2"><rect x="2.5" y="8.5" width="10" height="7" rx="3.5" transform="rotate(-25 7.5 12)"></rect><rect x="11.5" y="8.5" width="10" height="7" rx="3.5" transform="rotate(-25 16.5 12)"></rect></svg><span class="tool-btn-label">Constrain (C)</span></button>
-      <button class="tool-btn" data-tool="pattern" title="Linear pattern: click a nav point as seed, set spacing/count, then Create. Drag a generated instance to override its own step (P)"><svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><rect x="2.5" y="2.5" width="6" height="6" rx="1"></rect><rect x="9" y="9" width="6" height="6" rx="1" fill-opacity="0.55"></rect><rect x="15.5" y="15.5" width="6" height="6" rx="1" fill-opacity="0.3"></rect></svg><span class="tool-btn-label">Pattern (P)</span></button>
-    </div>
-  </div>
-  <div class="sep"></div>
-  <div class="tgroup">
-    <div class="tgroup-label">Annotate</div>
-    <div class="tgroup-row">
-      <button class="tool-btn" data-tool="annotate" title="Add text labels, labeled areas, and arrows for documentation/print — never editable except with this tool active (Y)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="12" rx="2.5" fill="currentColor" fill-opacity="0.16"></rect><path d="M7 8h10M7 11.3h6"></path><path d="M9 15v4.3" stroke-dasharray="1.2 2.2"></path><circle cx="9" cy="20.5" r="1.3" fill="currentColor" stroke="none"></circle></svg><span class="tool-btn-label">Annotate (Y)</span></button>
-    </div>
-  </div>
-  <div class="sep"></div>
-  <div class="tgroup tgroup-io">
-    <div class="tgroup-label">&nbsp;</div>
-    <div class="tgroup-row">
-      <button class="io-btn" id="btnUndo" title="Undo (Ctrl+Z) — covers point/path/area/pattern edits and add/delete/reorder/merge/rename of layers. Not everything is undoable (e.g. visibility/color toggles, loading a project, keyboard shortcut rebinds)." disabled><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 7 4 12l5 5"></path><path d="M4 12h11a5 5 0 0 1 0 10h-1"></path></svg><span class="tool-btn-label">Undo</span></button>
-      <button class="io-btn" id="btnSaveProject" title="Save Project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l3 3v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"></path><path d="M8 3v5h6V3"></path><path d="M7 21v-6h8v6"></path></svg><span class="tool-btn-label">Save</span></button>
-      <button class="io-btn" id="btnLoadProject" title="Load Project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span class="tool-btn-label">Load</span></button>
-      <button class="io-btn" id="btnExportSmap" title="Export .smap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10M8 7l4-4 4 4"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg><span class="tool-btn-label">Export</span></button>
-      <button class="io-btn" id="btnExportLayers" title="Export each layer as its own .smap file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7l8 4 8-4z"></path><path d="M4 12l8 4 8-4"></path><path d="M4 17l8 4 8-4"></path></svg><span class="tool-btn-label">Layers</span></button>
-      <div class="scene-menu-wrap">
-        <button class="io-btn" id="btnSceneMenu" title="RDS scene: load robots / export .scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M7 9h4M7 13h7"></path><circle cx="16.5" cy="9" r="1.4" fill="currentColor" stroke="none"></circle><path d="M9 21h6"></path></svg><span class="tool-btn-label">Scene ▾</span></button>
-        <div class="scene-menu" id="sceneMenu" hidden>
-          <button id="btnLoadSceneRobots">Load robots from .scene…<small id="sceneRobotsInfo">No robots loaded</small></button>
-          <button id="btnExportScene" disabled>Export .scene…<small>All visible layers, flattened</small></button>
-        </div>
-      </div>
-      <button class="io-btn" id="btnExportPng" title="Export PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9.5" r="1.4" fill="currentColor" stroke="none"></circle><path d="M21 16l-5-5-4 4-3-3-6 6"></path></svg><span class="tool-btn-label">PNG</span></button>
-      <button class="io-btn" id="btnPrint" title="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V4h12v5"></path><rect x="4" y="9" width="16" height="8" rx="1.5"></rect><rect x="7" y="14" width="10" height="6"></rect></svg><span class="tool-btn-label">Print</span></button>
-      <button class="io-btn" id="btnTheme" title="Toggle dark / light mode">◐<span class="tool-btn-label">Theme</span></button>
-      <button class="io-btn" id="btnFeaturesToggle" title="Additional features">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="3" y="6" width="18" height="6" rx="3"></rect><circle cx="15" cy="9" r="2" fill="currentColor" stroke="none"></circle><rect x="3" y="14" width="18" height="6" rx="3"></rect><circle cx="9" cy="17" r="2" fill="currentColor" stroke="none"></circle></svg>
-        <span class="tool-btn-label">Features</span>
-      </button>
-      <button class="io-btn" id="btnShortcutsToggle" title="Keyboard shortcuts">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"></path><circle cx="15" cy="6" r="2" fill="currentColor" stroke="none"></circle><circle cx="9" cy="12" r="2" fill="currentColor" stroke="none"></circle><circle cx="17" cy="18" r="2" fill="currentColor" stroke="none"></circle></svg>
-        <span class="tool-btn-label">Shortcuts</span>
-      </button>
-    </div>
-  </div>
-  <input type="file" id="fileInputLayers" accept=".smap,.json,application/json" multiple hidden>
-  <input type="file" id="fileInputProject" accept=".json,application/json" hidden>
-  <input type="file" id="fileInputSceneRobots" accept=".scene,.json,application/json" hidden>
-</header>
-
   <main>
     <canvas id="canvas"></canvas>
     <div class="tool-status mono" id="toolStatus">Pan tool</div>
@@ -1174,7 +1378,7 @@
         <label class="show-row" title="Walls"><input type="checkbox" id="showExtra" checked><span class="show-swatch" style="--sw:#9aa39d;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20L20 4"></path></svg></span><span class="show-row-label">Walls</span></label>
         <label class="show-row" title="Nav points / paths"><input type="checkbox" id="showNav" checked><span class="show-swatch" style="--sw:#7c6cff;"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s6-6.3 6-11a6 6 0 1 0-12 0c0 4.7 6 11 6 11z"></path></svg></span><span class="show-row-label">Nav points / paths</span></label>
         <label class="show-row" title="RDS locations"><input type="checkbox" id="showRdsLocations" checked><span class="show-swatch" style="--sw:#ffb347;"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="5" y="5" width="14" height="14" rx="2"></rect></svg></span><span class="show-row-label">RDS locations</span></label>
-        <label class="show-row" title="Give each nav point's own outgoing paths different colors, so you can tell overlapping paths from the same point apart"><input type="checkbox" id="showColorizePaths"><span class="show-swatch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M4 20 L12 6" stroke="#e8463a"></path><path d="M9 20 L12 6" stroke="#3fa6ff"></path><path d="M15 20 L12 6" stroke="#2ecc71"></path></svg></span><span class="show-row-label">Colorize paths</span></label>
+        <label class="show-row" title="One color per outgoing path"><input type="checkbox" id="showColorizePaths"><span class="show-swatch"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.2" stroke-linecap="round"><path d="M4 20 L12 6" stroke="#e8463a"></path><path d="M9 20 L12 6" stroke="#3fa6ff"></path><path d="M15 20 L12 6" stroke="#2ecc71"></path></svg></span><span class="show-row-label">Colorize paths</span></label>
         <div class="show-row" style="justify-content:space-between;" title="Robot footprint">
           <label style="display:flex; align-items:center; gap:9px; flex:1; min-width:0; cursor:pointer;">
             <input type="checkbox" id="showFootprint">
@@ -1194,7 +1398,7 @@
           <div style="font-weight:600; font-size:14px;">Robot footprint</div>
           <button class="layer-mini-btn" id="btnFootprintClose" title="Close" style="font-size:16px;">✕</button>
         </div>
-        <div class="tool-hint" style="margin-top:0; margin-bottom:12px;">Defined once for the whole project. Units are meters.</div>
+        <div class="tool-hint" style="margin-top:0; margin-bottom:12px;">One for the whole project, in meters.</div>
         <div class="footprint-modal-body">
           <div class="footprint-drawing">
             <svg id="footprintSvg" viewBox="0 0 340 380" width="340" height="380"></svg>
@@ -1235,16 +1439,16 @@
           <div style="flex:0 0 260px; display:flex; flex-direction:column; gap:2px;">
             <div class="field-row"><label for="rdsPrefix">Prefix</label><input type="text" id="rdsPrefix" class="mono"></div>
             <div class="field-row"><label for="rdsSep">Separator</label><input type="text" id="rdsSep" class="mono" style="width:60px;"></div>
-            <div class="field-row" title="Off: names are a single number (Loc-05) instead of Major-Minor (Loc-01-05)."><label for="rdsNoMajor">Single number</label><input type="checkbox" id="rdsNoMajor"></div>
+            <div class="field-row" title="Off: a single number (Loc-05)."><label for="rdsNoMajor">Single number</label><input type="checkbox" id="rdsNoMajor"></div>
             <div class="field-row" id="rdsMajorPadRow"><label for="rdsMajorPad">Major padding</label><input type="number" id="rdsMajorPad" class="mono" min="1" max="6"></div>
             <div class="field-row"><label for="rdsMinorPad">Minor padding</label><input type="number" id="rdsMinorPad" class="mono" min="1" max="6"></div>
             <div class="field-row" id="rdsMajorStartRow"><label for="rdsMajorStart">Major starts at</label><input type="number" id="rdsMajorStart" class="mono" min="0"></div>
             <div class="field-row"><label for="rdsMinorStart">Minor starts at</label><input type="number" id="rdsMinorStart" class="mono" min="0"></div>
-            <div class="field-row"><label for="rdsContinueMode" title="Picks up right after the highest existing name under this prefix">Continue existing</label><input type="checkbox" id="rdsContinueMode"></div>
-            <div class="field-row" title="Root gets the highest Minor in the batch, counting down outward. Off: root gets the lowest Minor, counting up.">
+            <div class="field-row"><label for="rdsContinueMode" title="Continues after the highest name">Continue existing</label><input type="checkbox" id="rdsContinueMode"></div>
+            <div class="field-row" title="Root highest, counting down. Off: lowest, counting up.">
               <label for="rdsDescending">Descending</label><input type="checkbox" id="rdsDescending">
             </div>
-            <div class="field-row" id="rdsPickupPrefixRow" title="A Pickup's near LM (its Station partner) is auto-named this prefix + the Pickup's own name, and can't be typed into directly"><label for="rdsPickupPrefix">Pickup near-LM prefix</label><input type="text" id="rdsPickupPrefix" class="mono"></div>
+            <div class="field-row" id="rdsPickupPrefixRow" title="Auto-named: prefix + Pickup name"><label for="rdsPickupPrefix">Pickup near-LM prefix</label><input type="text" id="rdsPickupPrefix" class="mono"></div>
             <div class="field-row" id="rdsDirRow" hidden>
               <label>Direction</label>
               <div class="shape-toggle">
@@ -1270,7 +1474,7 @@
           <div style="font-weight:600; font-size:14px;">Grid naming…</div>
           <button class="layer-mini-btn" id="btnRdsGridClose" title="Close" style="font-size:16px;">✕</button>
         </div>
-        <div class="tool-hint" style="margin-top:0; margin-bottom:10px;">Names use {Prefix}-{Minor}-{Major} here (grid exception) — Minor is position within the line, Major is the line index. Skipped cells keep their own name; the raster numbering still accounts for them.</div>
+        <div class="tool-hint" style="margin-top:0; margin-bottom:10px;">Names are {Prefix}-{Minor}-{Major}. Skipped cells keep their number.</div>
         <div class="footprint-modal-body">
           <div class="rds-grid-fields-col" style="flex:0 0 300px; min-width:0; display:flex; flex-direction:column; gap:2px;">
             <div class="rds-grid-field-pair">
@@ -1285,11 +1489,11 @@
               <div class="field-row"><label for="rdsGMajorStart">Major starts</label><input type="number" id="rdsGMajorStart" class="mono" min="0"></div>
               <div class="field-row"><label for="rdsGMinorStart">Minor starts</label><input type="number" id="rdsGMinorStart" class="mono" min="0"></div>
             </div>
-            <div class="field-row"><label for="rdsGContinueMode" title="Picks up right after the highest existing name under this prefix">Continue existing</label><input type="checkbox" id="rdsGContinueMode"></div>
-            <div class="field-row" title="Root gets the highest Major and Minor for this grid's size, counting down outward on both axes. Off: root gets the lowest, counting up.">
+            <div class="field-row"><label for="rdsGContinueMode" title="Continues after the highest name">Continue existing</label><input type="checkbox" id="rdsGContinueMode"></div>
+            <div class="field-row" title="Root highest on both axes, counting down. Off: lowest, counting up.">
               <label for="rdsGDescending">Descending</label><input type="checkbox" id="rdsGDescending">
             </div>
-            <div class="field-row" title="A Pickup's near LM (its Station partner) is auto-named this prefix + the Pickup's own name, and can't be typed into directly"><label for="rdsGPickupPrefix">Pickup near-LM prefix</label><input type="text" id="rdsGPickupPrefix" class="mono"></div>
+            <div class="field-row" title="Auto-named: prefix + Pickup name"><label for="rdsGPickupPrefix">Pickup near-LM prefix</label><input type="text" id="rdsGPickupPrefix" class="mono"></div>
             <div class="label-sub" style="margin-top:8px;">On collision</div>
             <div class="shape-toggle">
               <button type="button" class="shape-btn active" id="rdsGCollBlock">Block</button>
@@ -1340,7 +1544,7 @@
           <div style="font-weight:600; font-size:14px;">RDS locations</div>
           <button class="layer-mini-btn" id="btnRdsTableClose" title="Close" style="font-size:16px;">✕</button>
         </div>
-        <div class="tool-hint" style="margin-top:0; margin-bottom:6px;">Every nav point on the active layer. Rename a point or its location name here, or clear a name to delete that point's location. Scoped to the active layer only.</div>
+        <div class="tool-hint" style="margin-top:0; margin-bottom:6px;">Nav points on this layer. Clear a name to remove its location.</div>
         <div class="rds-table-layer-label">Layer: <b id="rdsTableLayerName"></b> &mdash; <span id="rdsTableStat"></span></div>
         <div class="rds-table-head-row">
           <div class="rds-table-actions">
@@ -1350,7 +1554,7 @@
           </div>
           <div style="display:flex; align-items:center; gap:10px;">
             <label class="rds-xy-toggle"><input type="checkbox" id="rdsTableShowXY"> X,Y</label>
-            <button class="btn danger" id="btnRdsTableClearAll" style="padding:4px 10px; font-size:11.5px;">Clear all on layer</button>
+            <button class="btn danger" id="btnRdsTableClearAll" style="padding:4px 10px; font-size:11.5px;">Clear all</button>
           </div>
         </div>
         <div class="rds-table-scroll">
@@ -1380,7 +1584,7 @@
               </div>
               <div class="field-row"><label>Path</label>
                 <div class="shape-toggle">
-                  <button type="button" class="shape-btn active" id="gcPathBoth" title="Both curve objects exist, A→B and B→A">Two way</button>
+                  <button type="button" class="shape-btn active" id="gcPathBoth" title="A→B and B→A">Two way</button>
                   <button type="button" class="shape-btn" id="gcPathFwd" title="Only A→B exists">One way</button>
                   <button type="button" class="shape-btn" id="gcPathBwd" title="Only B→A exists">One way (rev)</button>
                 </div>
@@ -1403,7 +1607,7 @@
           <div style="flex:1 1 320px; display:flex; flex-direction:column; align-items:center; gap:6px;">
             <div class="tool-hint" style="margin-top:0;">Preview</div>
             <svg id="gcPairSvg" width="260" height="100"></svg>
-            <div class="tool-hint" id="gcGridHint" style="margin-top:4px; text-align:center;">Applies to every adjacent pair along the chosen axis</div>
+            <div class="tool-hint" id="gcGridHint" style="margin-top:4px; text-align:center;">Every neighboring pair on the axis</div>
             <div style="max-width:320px; max-height:260px; overflow:auto;">
               <svg id="gcGridSvg"></svg>
             </div>
@@ -1423,7 +1627,7 @@
             <div id="lcFields">
               <div class="field-row"><label>Path</label>
                 <div class="shape-toggle">
-                  <button type="button" class="shape-btn active" id="lcPathBoth" title="Both curve objects exist, A→B and B→A">Two way</button>
+                  <button type="button" class="shape-btn active" id="lcPathBoth" title="A→B and B→A">Two way</button>
                   <button type="button" class="shape-btn" id="lcPathFwd" title="Only A→B exists">One way</button>
                   <button type="button" class="shape-btn" id="lcPathBwd" title="Only B→A exists">One way (rev)</button>
                 </div>
@@ -1446,7 +1650,7 @@
           <div style="flex:1 1 320px; display:flex; flex-direction:column; align-items:center; gap:6px;">
             <div class="tool-hint" style="margin-top:0;">Preview</div>
             <svg id="lcPairSvg" width="260" height="100"></svg>
-            <div class="tool-hint" style="margin-top:4px; text-align:center;">This pattern's actual chain — one row per Rigid Group member if its seed is grouped</div>
+            <div class="tool-hint" style="margin-top:4px; text-align:center;">This pattern's chain</div>
             <div style="max-width:320px; max-height:260px; overflow:auto;">
               <svg id="lcChainSvg"></svg>
             </div>
@@ -1458,7 +1662,7 @@
       <div class="shortcuts-popover-head">
         <div>
           <div style="font-weight:600; font-size:14px;">Keyboard Shortcuts</div>
-          <div style="font-size:11px; color:var(--ink-dim); margin-top:2px;">Click a key to rebind it, then press the new key.</div>
+          <div style="font-size:11px; color:var(--ink-dim); margin-top:2px;">Click a key, then press the new one.</div>
         </div>
         <button class="layer-mini-btn" id="btnShortcutsClose" title="Close" style="font-size:16px;">✕</button>
       </div>
@@ -1476,19 +1680,24 @@
       <div class="shortcuts-popover-head">
         <div>
           <div style="font-weight:600; font-size:14px;">Additional Features</div>
-          <div style="font-size:11px; color:var(--ink-dim); margin-top:2px;">Toggle optional features on or off.</div>
+          <div style="font-size:11px; color:var(--ink-dim); margin-top:2px;">Optional features.</div>
         </div>
         <button class="layer-mini-btn" id="btnFeaturesClose" title="Close" style="font-size:16px;">✕</button>
       </div>
       <div id="featuresList" style="margin-top:10px;"></div>
-      <div class="tool-hint" id="featuresEmptyHint" style="margin-top:0;">No optional features yet — ask for one to be added here.</div>
+      <div class="tool-hint" id="featuresEmptyHint" style="margin-top:0;">No optional features yet.</div>
+      <div class="label-sub" style="margin:10px 6px 0;">Appearance</div>
+      <label class="feature-row">
+        <input type="checkbox" id="chkKeys3d">
+        <div><div class="feature-row-title">3D toolbar keys</div><div class="feature-row-desc">Raised, keyboard-style toolbar buttons.</div></div>
+      </label>
     </div>
     <div class="hud mono" id="hud">x: – &nbsp; y: –</div>
     <div class="scalebar">
       <div class="bar" id="scalebarBar" style="width:100px;"></div>
       <span id="scalebarLabel">– m</span>
     </div>
-    <div class="no-layer-banner" id="noLayerBanner" hidden>No layer selected — this tool needs an active layer</div>
+    <div class="no-layer-banner" id="noLayerBanner" hidden>Select a layer first</div>
     <input type="number" id="dimInlineInput" class="dim-inline-input mono" step="0.01" hidden>
     <div class="dim-inline-hint" id="dimInlineHint" hidden>Enter to set &nbsp; clear + Enter to unpin &nbsp; Esc to cancel</div>
     <input type="number" id="areaSizeInlineInput" class="dim-inline-input mono" step="0.01" min="0.02" hidden>
@@ -1522,6 +1731,7 @@
     </div>
   </main>
   </div>
+
 </div>
 
 <script>
@@ -1844,7 +2054,7 @@ function ensurePdfJs(){
         window.pdfjsLib = mod;
         return mod;
       })
-      .catch(err=>{ pdfjsLoadPromise = null; throw new Error('Could not load the PDF renderer (needs internet access to fetch it once) — export the drawing as PNG/JPG instead and import that. '+err.message); });
+      .catch(err=>{ pdfjsLoadPromise = null; throw new Error('PDF import needs the internet once. Use PNG or JPG instead. '+err.message); });
   }
   return pdfjsLoadPromise;
 }
@@ -1913,11 +2123,11 @@ function mergeLayerDown(id){
   if(i<=0) return;
   const layer = state.layers[i], below = state.layers[i-1];
   if(layer.kind==='image' || below.kind==='image'){
-    alert('Background image layers are reference-only and can\'t be merged.');
+    alert('Background images can\'t be merged.');
     return;
   }
   if(layer.rdsRule && below.rdsRule && JSON.stringify(layer.rdsRule)!==JSON.stringify(below.rdsRule)){
-    alert('These layers have different RDS naming rules. Make the rules match before merging.');
+    alert('Different RDS naming rules. Match them first.');
     return;
   }
   for(const key of Object.keys(layer.extra||{})){
@@ -1931,7 +2141,7 @@ function mergeLayerDown(id){
   const upperPoints = (layer.extra && layer.extra.advancedPointList) || [];
   for(const list of [lowerPoints,upperPoints]){
     if(new Set(list.map(p=>p.instanceName)).size!==list.length){
-      alert('A layer contains duplicate point names. Resolve them before merging.');
+      alert('Duplicate point names. Fix them first.');
       return;
     }
   }
@@ -2054,7 +2264,7 @@ function renderLayersList(){
     if(layer.kind==='image'){
       const badge = document.createElement('span');
       badge.textContent = 'IMG';
-      badge.title = 'Background image — reference only, not included in exports';
+      badge.title = 'Background image, not exported';
       badge.style.cssText = 'font-size:9px; font-weight:700; color:var(--overlay-dim,#888); border:1px solid var(--line,#444); border-radius:3px; padding:1px 4px; margin-left:6px; flex:none;';
       name.appendChild(badge);
     }
@@ -2095,7 +2305,7 @@ function renderLayersList(){
     // carry no nav points/RDS data at all.
     const rdsBtn = layer.kind!=='image' ? (()=>{
       const btn = document.createElement('button');
-      btn.className='layer-mini-btn'; btn.textContent='▦'; btn.title='RDS naming table…';
+      btn.className='layer-mini-btn'; btn.textContent='▦'; btn.title='RDS naming table';
       btn.addEventListener('click', e=>{ e.stopPropagation(); openRdsTableModal(layer); });
       return btn;
     })() : null;
@@ -2106,7 +2316,7 @@ function renderLayersList(){
     const below = i>0 ? state.layers[i-1] : null;
     const mergeBtn = (below && layer.kind!=='image' && below.kind!=='image') ? (()=>{
       const btn = document.createElement('button');
-      btn.className='layer-mini-btn'; btn.textContent='⇊'; btn.title='Merge into "'+below.name+'" (layer below)';
+      btn.className='layer-mini-btn'; btn.textContent='⇊'; btn.title='Merge into "'+below.name+'"';
       btn.addEventListener('click', e=>{ e.stopPropagation(); mergeLayerDown(layer.id); });
       return btn;
     })() : null;
@@ -2118,7 +2328,7 @@ function renderLayersList(){
     const detailOpen = isActive && state.layerDetailOpen;
     const detailBtn = document.createElement('button');
     detailBtn.className = 'layer-mini-btn' + (detailOpen ? ' on' : ''); detailBtn.textContent='⚙';
-    detailBtn.title = detailOpen ? 'Hide layer details' : 'Layer details (position, rotation, export)…';
+    detailBtn.title = detailOpen ? 'Hide layer details' : 'Layer details';
     detailBtn.addEventListener('click', e=>{
       e.stopPropagation();
       state.layerDetailOpen = !detailOpen;
@@ -2608,7 +2818,7 @@ function renderStationPickupPanel(){
   const apForStation = isDriver ? pt : partner;
   const isDistFree = !!(apForStation && apForStation.__pairedLM && apForStation.__pairedLM.distanceFree);
   const distance = apForStation && apForStation.__pairedLM ? apForStation.__pairedLM.distance : 0;
-  const freeTitle = "Free — pin it with the Dimension tool (D) or drag it.";
+  const freeTitle = "Free: pin with Dimension (D) or drag.";
   const distanceReadOnly = isFollower || pickupReadOnly;
   if(document.activeElement !== navPtStationDistance) navPtStationDistance.value = distance.toFixed(3);
   navPtStationDistance.disabled = disabled || distanceReadOnly || isDistFree;
@@ -2660,7 +2870,7 @@ function renderStationPickupPanel(){
     const isFarCustom = (findNavPointByName(layer, lmFarName)||{}).__customDir;
     if(document.activeElement !== navPtPickupHeading) navPtPickupHeading.value = round3(headingOffset*180/Math.PI);
     navPtPickupHeading.disabled = disabled || pickupReadOnly || isFarCustom;
-    navPtPickupHeading.title = pickupReadOnly ? "Set from the Action Point's side." : (isFarCustom ? "Far LM has a fully independent orientation — untick \"Has orientation\" on it to control it from here instead." : 'Far LM heading offset (deg)');
+    navPtPickupHeading.title = pickupReadOnly ? "Set from the Action Point's side." : (isFarCustom ? "Far LM has its own orientation. Untick it there to set it here." : 'Far LM heading offset (deg)');
   }
   renderStationPickupSvg(distance, isDistFree, showPickupPart, along, perp, nearHandleV, farHandleV, headingOffset, isAlongFree, isPerpFree, isNearDim, isFarDim);
 }
@@ -3676,7 +3886,7 @@ function renderAreaEdgePanel(layer, area){
     if(!det){
       areaEdgeNoneEl.hidden = true;
       areaEdgeMsgEl.hidden = false; areaEdgeMsgEl.style.color = 'var(--danger)';
-      areaEdgeMsgEl.textContent = "This edge isn't aligned to world X/Y — rotate to a 90° step first.";
+      areaEdgeMsgEl.textContent = "Edge isn't axis-aligned. Rotate to a 90° step first.";
     } else {
       areaEdgeNoneEl.hidden = false;
       areaEdgeMsgEl.hidden = true;
@@ -4191,8 +4401,8 @@ function updateToolStatus(){
   const layer = getActiveLayer();
   let suffix = '', banner = '';
   if(TOOL_NEEDS_LAYER[tool]){
-    if(!layer){ suffix = ' — select a layer'; banner = 'No layer selected — this tool needs an active layer'; }
-    else if(!layer.visible){ suffix = ' — layer is hidden'; banner = 'Active layer is hidden — show it (checkbox in Layers) to edit'; }
+    if(!layer){ suffix = ' — select a layer'; banner = 'Select a layer first'; }
+    else if(!layer.visible){ suffix = ' — layer is hidden'; banner = 'Layer hidden. Show it to edit.'; }
   }
   toolStatus.textContent = TOOL_LABELS[tool] + suffix;
   noLayerBanner.textContent = banner;
@@ -4212,7 +4422,7 @@ function setTool(tool){
   if(tool==='boxsplit' && !isFeatureEnabled('splitToLayer')) return; // turned off in Additional Features
   const activeForGuard = getActiveLayer();
   if(activeForGuard && activeForGuard.kind==='image' && IMAGE_BLOCKED_TOOLS.has(tool)){
-    alert('This is a background image layer (reference only) — select a data layer first to use this tool. You can still Move, Rotate, Pan, or Select with it active.');
+    alert('Background image. Select a data layer to edit.');
     return;
   }
   if(tool!=='area' && tool!=='pan'){ state.selectedAreaEdge = null; }
@@ -4250,8 +4460,8 @@ function setTool(tool){
   optsAnnotate.hidden = tool!=='annotate';
   if(tool==='annotate') renderAnnotationsPanel();
   pathToolHint.textContent = tool==='path'
-    ? 'Drag from one nav point to another to add a path with these settings. Click an existing path to select/edit it, or drag its handles to reshape it.'
-    : 'Shift-drag from one nav point to another to add a path with these settings.';
+    ? 'Drag between points to add a path. Click a path to edit it.'
+    : 'Shift-drag between points to add a path.';
   canvasEl.className = 'tool-'+tool;
   updateToolStatus();
   renderNavPointPanel();
@@ -11571,13 +11781,13 @@ function renderAnnotationsPanel(){
     fieldsEl.appendChild(divider);
     if(!edgeSel){
       const hint = document.createElement('div'); hint.className = 'tool-hint'; hint.style.marginTop = '0';
-      hint.textContent = 'Click an edge (S/E/N/W border) to select it.';
+      hint.textContent = 'Click an edge to select it.';
       fieldsEl.appendChild(hint);
     } else {
       const constraint = anno.__edgeConstraints && anno.__edgeConstraints[edgeSel.edgeKey];
       if(!constraint){
         const hint = document.createElement('div'); hint.className = 'tool-hint'; hint.style.marginTop = '0';
-        hint.textContent = 'Use the Dimension tool (D) to pin this edge to a point or another edge.';
+        hint.textContent = 'Pin with the Dimension tool (D).';
         fieldsEl.appendChild(hint);
       } else {
         const statLine = document.createElement('div'); statLine.className = 'stat-line';
@@ -13005,9 +13215,9 @@ function updateDistHint(){
   if(!hintEl) return;
   hintEl.textContent = state.distTarget
     ? (state.distTarget.kind==='edge'
-        ? 'Click a nav point, reflector, control handle, scan point, or parallel edge to reference its position — or press Enter to type this area\'s width/height directly. Esc cancels.'
-        : 'Click a nav point, reflector, control handle, scan point, or parallel edge to reference. Esc cancels.')
-    : 'Click an area edge, a nav point, a reflector, or a bezier control handle to pin it. Then click a nav point, reflector, control handle, scan point, or parallel edge to reference. Esc cancels.';
+        ? 'Click what to measure from, or Enter to type the size. Esc cancels.'
+        : 'Click what to measure from. Esc cancels.')
+    : 'Click what to pin, then what to measure from. Esc cancels.';
 }
 
 function findRelationPointAt(sx, sy, pxThreshold){
@@ -14144,7 +14354,7 @@ function applySplitToLayer(sourceLayer, shape){
     const partners = [pt.instanceName, pt.__pairedAP, pt.__pairedLM && pt.__pairedLM.name,
       pt.__pickupNear, pt.__pickupFar && pt.__pickupFar.name].filter(Boolean);
     if(splitAcross(partners)){
-      alert('The split would separate a Station or Pickup. Include all of its points or leave them together.');
+      alert('Include the whole Station or Pickup, or none of it.');
       return;
     }
   }
@@ -14153,14 +14363,14 @@ function applySplitToLayer(sourceLayer, shape){
     ...((p.instances || Object.values(p.cells||{})).filter(i=>!i.skipped).flatMap(i=>[i.name, ...(i.otherNames||[])]))].filter(Boolean);
   for(const pat of patterns){
     if(splitAcross(patternNames(pat))){
-      alert('The split would separate a pattern. Include all of its points or leave them together.');
+      alert('Include the whole pattern, or none of it.');
       return;
     }
   }
   const pathPatterns = state.pathPatterns.filter(p=>p.layerId===sourceLayer.id);
   for(const pat of pathPatterns){
     if(splitAcross([pat.source, ...pat.targets].flatMap(ref=>[ref.nameA,ref.nameB]))){
-      alert('The split would separate a path pattern. Include all of its paths or leave them together.');
+      alert('Include the whole path pattern, or none of it.');
       return;
     }
   }
@@ -14178,7 +14388,7 @@ function applySplitToLayer(sourceLayer, shape){
   for(const area of (sourceLayer.extra.advancedAreaList||[])) addGroup(area, false);
   for(const anno of (sourceLayer.annotations||[])) addGroup(anno, false);
   if([...groups.values()].some(g=>g.moved && g.kept)){
-    alert('The split would separate a rigid group. Include all of its members or leave them together.');
+    alert('Include the whole rigid group, or none of it.');
     return;
   }
   pushLayerListUndo(true);
@@ -14361,14 +14571,14 @@ function renderSplitPanel(){
   if(!hasQuad){
     countEl.textContent = '0 items';
     commitBtn.disabled = true;
-    document.getElementById('splitHint').textContent = 'Drag out a 4-point selection. Drag any corner to reshape it — it doesn\'t have to stay a rectangle.';
+    document.getElementById('splitHint').textContent = 'Drag a box, then drag its corners to reshape it.';
     return;
   }
   const layer = getEditableActiveLayer();
   const plan = layer ? planSplitToLayer(layer, {type:'polygon', points:state.splitQuad}) : {count:0};
   countEl.textContent = plan.count+' item'+(plan.count===1?'':'s');
   commitBtn.disabled = plan.count===0;
-  document.getElementById('splitHint').textContent = 'Drag a corner to reshape the selection. Press Split when ready.';
+  document.getElementById('splitHint').textContent = 'Drag corners to reshape, then Split.';
 }
 document.getElementById('btnSplitCommit').addEventListener('click', ()=>{
   const layer = getEditableActiveLayer();
@@ -15784,8 +15994,8 @@ const TOOL_KEY_ACTIONS = ['select','pan','move','rotate','erase','draw','reflect
 // can't create a fresh one from the UI while it's off). Gate a feature's
 // code with `if(isFeatureEnabled('someId')){ ... }` at its entry point(s).
 const FEATURE_REGISTRY = [
-  {id:'splitToLayer', label:'Split (U)', description:'Drag out a 4-point selection, then split everything inside it into a new layer.', default:false},
-  {id:'wallPattern', label:'Wall-follow pattern', description:"Linear pattern instances can track a real wall's bend (PCA / LSE / Histogram fit) instead of a straight line.", default:false},
+  {id:'splitToLayer', label:'Split (U)', description:'Split a selection into a new layer.', default:false},
+  {id:'wallPattern', label:'Wall-follow pattern', description:"Patterns can follow a curved wall.", default:false},
 ];
 const FEATURE_FLAGS_STORAGE_KEY = 'smapEditorFeatureFlags';
 function loadFeatureFlags(){
@@ -15967,6 +16177,9 @@ function updateToolButtonLabels(){
     const labelEl = btn && btn.querySelector('.tool-btn-label');
     if(!labelEl) continue;
     const base = labelEl.textContent.replace(/\s*\([^)]*\)\s*$/, '');
+    // New look: the key sits on its own tab under the button, not in brackets after the name.
+    const keyEl = btn.querySelector('.tool-btn-key');
+    if(keyEl){ labelEl.textContent = base; keyEl.textContent = keyLabel(KEYMAP[action]); continue; }
     labelEl.textContent = base+' ('+keyLabel(KEYMAP[action])+')';
   }
 }
@@ -16022,12 +16235,12 @@ document.addEventListener('keydown', (e)=>{
   e.preventDefault(); e.stopImmediatePropagation();
   if(e.ctrlKey || e.metaKey || e.altKey){
     shortcutsConflictMsgEl.hidden = false;
-    shortcutsConflictMsgEl.textContent = 'Modifier+key combinations aren\'t supported — press a single key.';
+    shortcutsConflictMsgEl.textContent = 'Single keys only.';
     return;
   }
   if(e.key===' '){
     shortcutsConflictMsgEl.hidden = false;
-    shortcutsConflictMsgEl.textContent = 'Space is reserved for hold-to-pan and can\'t be reassigned.';
+    shortcutsConflictMsgEl.textContent = 'Space is reserved for panning.';
     return;
   }
   // Pan actions bind to the physical key CODE (so numpad digits stay
@@ -16038,7 +16251,7 @@ document.addEventListener('keydown', (e)=>{
   applyRebind(rebindingAction, e.key.toLowerCase());
 }, true);
 document.getElementById('btnShortcutsReset').addEventListener('click', ()=>{
-  if(!confirm('Reset all keyboard shortcuts to their defaults?')) return;
+  if(!confirm('Reset all shortcuts?')) return;
   for(const action of Object.keys(KEYMAP_DEFAULTS)) KEYMAP[action] = KEYMAP_DEFAULTS[action];
   saveKeymap();
   rebindingAction = null;
@@ -17750,7 +17963,7 @@ function renderStationPickupDiagram(svgEl, distance, distanceFree, showPickup, a
     const selPts = navRefs.map(r=>findNavPointByName(layer, r.instanceName)).filter(Boolean);
     openRdsModal({
       layerId: layer.id,
-      hint: selPts.length ? ('Applies to the '+selPts.length+' selected nav point(s), in selection order.') : 'No nav points selected — applies to every nav point on this layer.',
+      hint: selPts.length ? ('Applies to the '+selPts.length+' selected nav point(s), in selection order.') : 'No selection: applies to the whole layer.',
       showDirection: false,
       buildPoints: ()=> selPts.length ? selPts : ((layer.extra && layer.extra.advancedPointList) || []).slice(),
     });
@@ -17822,6 +18035,149 @@ checkAutosaveRestore();
 requestDraw();
 
 })();
+</script>
+<script>
+/* New look, display only: when the toolbar buttons no longer fit (a narrow window, or optional tools such as
+   Split switched on), make them smaller, then let their names wrap onto two lines, and as a last resort show
+   icons only (the names stay in the tooltips). Touches only these classes
+   on the toolbar; no app state. */
+(function(){
+  var bar = document.querySelector('body > header');
+  if(!bar) return;
+  function over(){
+    if(bar.scrollWidth > bar.clientWidth + 1) return true;
+    var btns = bar.querySelectorAll('.tool-btn');
+    for(var i = 0; i < btns.length; i++){
+      var b = btns[i], l = b.querySelector('.tool-btn-label');
+      var room = b.clientWidth - (bar.classList.contains('tb-tight') ? 1 : 4);   // at the tightest step a name may use the padding
+      if(!b.hidden && l && (l.getBoundingClientRect().width > room || l.scrollWidth > l.clientWidth + 1)) return true;
+    }
+    return false;
+  }
+  function fit(){
+    bar.classList.remove('tb-compact', 'tb-tight', 'tb-icons');
+    if(over()){ bar.classList.add('tb-compact'); if(over()){ bar.classList.add('tb-tight'); if(over()) bar.classList.add('tb-icons'); } }
+  }
+  fit();
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  new ResizeObserver(fit).observe(bar);
+  new MutationObserver(fit).observe(bar, {subtree:true, childList:true, characterData:true, attributes:true, attributeFilter:['hidden']});
+}());
+/* New look, display only: collapse / expand the Layers and Tool options panels, remembered between visits
+   (same localStorage naming as the sections' own collapse state). The map resizes itself through the app's
+   existing ResizeObserver on <main>. */
+(function(){
+  function setup(btnId, cls, key){
+    var btn = document.getElementById(btnId);
+    if(!btn) return;
+    var saved = null;
+    try{ saved = localStorage.getItem('smapEditorCollapsed:' + key); }catch(e){}
+    if(saved === '1') document.body.classList.add(cls);
+    btn.setAttribute('aria-expanded', String(!document.body.classList.contains(cls)));
+    btn.addEventListener('click', function(){
+      var on = document.body.classList.toggle(cls);
+      btn.setAttribute('aria-expanded', String(!on));
+      try{ localStorage.setItem('smapEditorCollapsed:' + key, on ? '1' : '0'); }catch(e){}
+    });
+  }
+  setup('btnPanelLayers', 'layers-collapsed', 'panel-layers');
+  setup('btnPanelTools', 'tools-collapsed', 'panel-tools');
+}());
+/* New look, display only: optional 3D toolbar keys (Features > 3D toolbar keys, off by default, remembered in
+   localStorage as smapEditorKeys3d). Plain 2D canvas, no library: the view never moves (straight on, tilted
+   down by TILT, no perspective), so a key is a top face with rounded corners and a front face under it. Each key
+   is drawn inside the same box as the flat key (the button plus its 5 px edge), so nothing changes size; each
+   group sits in a tray in the gaps around it. The real buttons stay on top, see-through, so clicks, focus,
+   icons, names and key tabs work exactly as in the flat toolbar. */
+(function(){
+  var KEY = 'smapEditorKeys3d', TILT = 55 * Math.PI / 180, KEY_H = 20, PRESSED_H = 9;
+  var bar = document.querySelector('body > header'), chk = document.getElementById('chkKeys3d');
+  if(!bar || !chk) return;
+  var cv = null, queued = false, hover = null, ct = Math.cos(TILT), st = Math.sin(TILT);
+  function shade(hex, k){
+    var m = /^#?([0-9a-f]{6})$/i.exec(hex); if(!m) return hex;
+    var n = parseInt(m[1], 16), c = [n >> 16, (n >> 8) & 255, n & 255].map(function(v){
+      return Math.max(0, Math.min(255, Math.round(k >= 1 ? v + (255 - v) * (k - 1) : v * k)));
+    });
+    return '#' + c.map(function(v){ return (v < 16 ? '0' : '') + v.toString(16); }).join('');
+  }
+  function hex(color){   // computed colours come back as rgb(); the shading needs #rrggbb
+    var m = /rgba?\((\d+),\s*(\d+),\s*(\d+)/.exec(color);
+    return m ? '#' + [m[1], m[2], m[3]].map(function(v){ v = (+v).toString(16); return v.length < 2 ? '0' + v : v; }).join('') : color;
+  }
+  function rr(g, x, y, w, h, rx, ry){   // rounded rectangle with elliptical corners (a rounded slab seen tilted)
+    rx = Math.min(rx, w / 2); ry = Math.min(ry, h / 2);
+    g.beginPath(); g.moveTo(x + rx, y); g.lineTo(x + w - rx, y);
+    g.ellipse(x + w - rx, y + ry, rx, ry, 0, -Math.PI / 2, 0); g.lineTo(x + w, y + h - ry);
+    g.ellipse(x + w - rx, y + h - ry, rx, ry, 0, 0, Math.PI / 2); g.lineTo(x + rx, y + h);
+    g.ellipse(x + rx, y + h - ry, rx, ry, 0, Math.PI / 2, Math.PI); g.lineTo(x, y + ry);
+    g.ellipse(x + rx, y + ry, rx, ry, 0, Math.PI, Math.PI * 1.5); g.closePath();
+  }
+  function slab(g, x, y, w, h, r, drop, top, front, o){   // top face at (x, y, w, h), standing `drop` px tall on screen
+    var rx = r, ry = r * ct; o = o || {};
+    if(o.shadow){ g.save(); g.shadowColor = o.shadow; g.shadowBlur = o.blur; g.shadowOffsetX = o.dx; g.shadowOffsetY = o.dy; rr(g, x, y, w, h + drop, rx, ry); g.fillStyle = front; g.fill(); g.restore(); }
+    var fill = front;
+    if(o.grad){ var y0 = y + h - ry * 0.3; fill = g.createLinearGradient(0, y0, 0, y0 + drop); fill.addColorStop(0, top); fill.addColorStop(0.22, shade(front, 1.06)); fill.addColorStop(0.45, front); fill.addColorStop(1, shade(front, 0.97)); }
+    rr(g, x, y + drop, w, h, rx, ry); g.fillStyle = fill; g.fill(); g.fillRect(x, y + h / 2, w, drop);
+    rr(g, x, y, w, h, rx, ry); g.fillStyle = top; g.fill();
+    if(o.rim){ g.save(); rr(g, x, y, w, h, rx, ry); g.clip(); var gr = g.createLinearGradient(0, y, 0, y + h); gr.addColorStop(0, 'rgba(255,255,255,0.10)'); gr.addColorStop(0.15, 'rgba(255,255,255,0)'); g.fillStyle = gr; g.fillRect(x, y, w, h); g.restore(); }
+  }
+  function draw(){
+    queued = false;
+    if(!cv || !document.body.classList.contains('keys-3d')) return;
+    var box = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    cv.width = Math.max(1, Math.round(box.width * dpr)); cv.height = Math.max(1, Math.round(box.height * dpr));
+    var g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var cs = getComputedStyle(document.body), v = function(n){ return cs.getPropertyValue(n).trim(); };
+    var accent = hex(v('--accent')) || '#2f80ed';
+    g.fillStyle = v('--kb-plate'); g.fillRect(0, 0, box.width, box.height);
+    var keys = [], btns = bar.querySelectorAll('.tool-btn');
+    for(var i = 0; i < btns.length; i++){
+      var b = btns[i]; if(b.hidden || !b.getClientRects().length) continue;
+      var r = b.getBoundingClientRect(), on = b.classList.contains('active');
+      var base = on ? accent : hex(getComputedStyle(b).getPropertyValue('--bc').trim() || '#5b6b7c');
+      if(b === hover && !on) base = shade(base, 1.08);
+      // the pressed button is shifted down by CSS (so its icon and name sit on the sunken key); measure it where it was
+      keys.push({ x: r.left - box.left, y: r.top - box.top - (on ? (KEY_H - PRESSED_H) * st : 0), w: r.width, h: r.height, on: on, base: base, kh: on ? PRESSED_H : KEY_H, group: b.closest('.tgroup') });
+    }
+    var groups = bar.querySelectorAll('.tgroup');
+    for(var j = 0; j < groups.length; j++){
+      var gk = keys.filter(function(k){ return k.group === groups[j]; });
+      if(!gk.length) continue;
+      var tx = gk[0].x - 8, tw = gk[gk.length - 1].x + gk[gk.length - 1].w + 8 - tx;
+      var ty = gk[0].y - 9, th = gk[0].h + KEY_H * st + 10 + (8 * ct + 20) / 2 + 12;
+      slab(g, tx, ty, tw, th, 20, 4 * st, v('--kb-tray'), v('--kb-tray-edge'), { shadow: 'rgba(0,0,0,0.12)', blur: 6, dx: 0, dy: 2 });
+      rr(g, tx + 0.5, ty + 0.5, tw - 1, th - 1, 20, 20 * ct); g.strokeStyle = v('--kb-tray-edge'); g.lineWidth = 1; g.stroke();
+    }
+    keys.forEach(function(k){   // slots in the case, and the ring round the pressed key
+      var wh = k.h + 8 * ct + 20, cy = k.y + k.h / 2 + (KEY_H - 1.2) * st + 10;
+      slab(g, k.x - 4, cy - wh / 2, k.w + 8, wh, 15, 1.2 * st, v('--kb-well'), v('--kb-well-edge'));
+      if(k.on){ var rh = k.h + 7 * ct; slab(g, k.x - 3.5, k.y + k.h / 2 + (KEY_H - 1.6) * st - rh / 2, k.w + 7, rh, 17, 1.6 * st, v('--kb-ring'), v('--kb-ring')); }
+    });
+    keys.forEach(function(k){   // the keys, lit from the front left
+      var sink = (KEY_H - k.kh) * st;   // a pressed key keeps its base where the others' are and its top sinks
+      slab(g, k.x, k.y + sink, k.w, k.h, 16, k.kh * st, k.base, shade(k.base, 0.85), { shadow: v('--kb-shadow'), blur: 9, dx: 3 + k.kh * 0.3, dy: -k.kh * 0.15, grad: true, rim: true });
+    });
+  }
+  function schedule(){ if(!queued){ queued = true; requestAnimationFrame(draw); } }
+  function set(on){
+    document.body.classList.toggle('keys-3d', on);
+    chk.checked = on;
+    if(on && !cv){ cv = document.createElement('canvas'); cv.className = 'kb3d-canvas'; cv.setAttribute('aria-hidden', 'true'); bar.insertBefore(cv, bar.firstChild); }
+    if(cv) cv.hidden = !on;
+    schedule();
+  }
+  var saved = null;
+  try{ saved = localStorage.getItem(KEY); }catch(e){}
+  set(saved === '1');
+  chk.addEventListener('change', function(){ set(chk.checked); try{ localStorage.setItem(KEY, chk.checked ? '1' : '0'); }catch(e){} });
+  new ResizeObserver(schedule).observe(bar);
+  new MutationObserver(schedule).observe(bar, {subtree:true, attributes:true, attributeFilter:['class', 'hidden']});
+  new MutationObserver(schedule).observe(document.documentElement, {attributes:true, attributeFilter:['data-theme']});
+  if(document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
+  bar.addEventListener('pointerover', function(e){ var b = e.target.closest ? e.target.closest('.tool-btn') : null; if(b !== hover){ hover = b; schedule(); } });
+  bar.addEventListener('pointerleave', function(){ if(hover){ hover = null; schedule(); } });
+}());
 </script>
 </body>
 </html>
