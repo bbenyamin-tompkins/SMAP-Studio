@@ -237,6 +237,21 @@
   .io-btn:hover{border-color:var(--accent); color:var(--accent);}
   .io-btn:disabled{opacity:0.4; cursor:default; pointer-events:none;}
   .tgroup-io{margin-left:auto;}
+  .scene-menu-wrap{position:relative; display:flex;}
+  .scene-menu{
+    position:absolute; top:calc(100% + 6px); right:0; z-index:30; width:250px;
+    background:var(--panel); border:1px solid var(--line); border-radius:9px; overflow:hidden;
+    box-shadow:0 6px 20px rgba(0,0,0,0.25); display:flex; flex-direction:column;
+  }
+  .scene-menu[hidden]{display:none;}
+  .scene-menu button{
+    text-align:left; padding:9px 12px; border:0; border-top:1px solid var(--line);
+    background:transparent; color:var(--ink); font-size:13px; cursor:pointer;
+  }
+  .scene-menu button:first-child{border-top:0;}
+  .scene-menu button:hover:not(:disabled){background:var(--panel-2); color:var(--accent);}
+  .scene-menu button:disabled{opacity:0.45; cursor:default;}
+  .scene-menu small{display:block; font-size:11.5px; color:var(--ink-dim); margin-top:2px;}
   .tool-options{font-size:12px; color:var(--ink-dim); display:flex; flex-direction:column; gap:8px;}
   .tool-options .row{display:flex; align-items:center; gap:8px;}
   .tool-options input[type="range"]{flex:1; accent-color:var(--accent);}
@@ -1111,6 +1126,13 @@
       <button class="io-btn" id="btnLoadProject" title="Load Project"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path></svg><span class="tool-btn-label">Load</span></button>
       <button class="io-btn" id="btnExportSmap" title="Export .smap"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v10M8 7l4-4 4 4"></path><path d="M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4"></path></svg><span class="tool-btn-label">Export</span></button>
       <button class="io-btn" id="btnExportLayers" title="Export each layer as its own .smap file"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 4 7l8 4 8-4z"></path><path d="M4 12l8 4 8-4"></path><path d="M4 17l8 4 8-4"></path></svg><span class="tool-btn-label">Layers</span></button>
+      <div class="scene-menu-wrap">
+        <button class="io-btn" id="btnSceneMenu" title="RDS scene: load robots / export .scene"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="14" rx="2"></rect><path d="M7 9h4M7 13h7"></path><circle cx="16.5" cy="9" r="1.4" fill="currentColor" stroke="none"></circle><path d="M9 21h6"></path></svg><span class="tool-btn-label">Scene ▾</span></button>
+        <div class="scene-menu" id="sceneMenu" hidden>
+          <button id="btnLoadSceneRobots">Load robots from .scene…<small id="sceneRobotsInfo">No robots loaded</small></button>
+          <button id="btnExportScene" disabled>Export .scene…<small>All visible layers, flattened</small></button>
+        </div>
+      </div>
       <button class="io-btn" id="btnExportPng" title="Export PNG"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"></rect><circle cx="8.5" cy="9.5" r="1.4" fill="currentColor" stroke="none"></circle><path d="M21 16l-5-5-4 4-3-3-6 6"></path></svg><span class="tool-btn-label">PNG</span></button>
       <button class="io-btn" id="btnPrint" title="Print"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9V4h12v5"></path><rect x="4" y="9" width="16" height="8" rx="1.5"></rect><rect x="7" y="14" width="10" height="6"></rect></svg><span class="tool-btn-label">Print</span></button>
       <button class="io-btn" id="btnTheme" title="Toggle dark / light mode">◐<span class="tool-btn-label">Theme</span></button>
@@ -1126,6 +1148,7 @@
   </div>
   <input type="file" id="fileInputLayers" accept=".smap,.json,application/json" multiple hidden>
   <input type="file" id="fileInputProject" accept=".json,application/json" hidden>
+  <input type="file" id="fileInputSceneRobots" accept=".scene,.json,application/json" hidden>
 </header>
 
   <main>
@@ -1492,6 +1515,7 @@
       <button id="btnConflictKeepOld">Keep old</button>
       <button id="btnConflictUseNew">Use new</button>
     </div>
+    <div class="restore-banner" id="sceneResultBanner" hidden style="top:auto; bottom:44px; max-width:min(640px,90%); flex-wrap:wrap;"><span id="sceneResultText"></span><button id="btnSceneResultOk">OK</button></div>
     <div class="restore-banner" id="autosaveWarnBanner" hidden style="top:auto; bottom:44px; background:var(--danger); color:var(--danger-ink);">
       <span id="autosaveWarnText"></span>
       <button id="btnAutosaveWarnOk">OK</button>
@@ -1601,6 +1625,7 @@ const state = {
   pickupFarHandle: 2.0,
   pickupFarHeadingOffset: -Math.PI/2,
   robotFootprint: {width:0.5, height:0.7, fromLeft:0.25, fromBottom:0.1},
+  rdsRobots: null,
   selectedDimension: null,
   alignLine: null,
   alignAxis: 'x',
@@ -16160,7 +16185,7 @@ function renamePointInstance(extra, pt, oldName, newName){
     if(changed && c.startPos && c.endPos) c.instanceName = c.startPos.instanceName+'-'+c.endPos.instanceName;
   }
 }
-function dedupeMergedPointNames(extra, usedNames){
+function dedupeMergedPointNames(extra, usedNames, renames){
   const points = extra.advancedPointList;
   if(!Array.isArray(points)) return;
   for(const pt of points){
@@ -16171,12 +16196,16 @@ function dedupeMergedPointNames(extra, usedNames){
       renamePointInstance(extra, pt, name, renamed);
       pt.instanceName = renamed;
       usedNames.add(renamed);
+      if(renames && !renames.has(name)) renames.set(name, renamed);
     } else {
       usedNames.add(name);
     }
   }
 }
-function buildSmapFromLayers(layers, mapName){
+// renameLog (optional): filled with layer id -> Map(oldName -> newName) for
+// every point dedupeMergedPointNames renamed, so the scene export can follow
+// a grid pattern's cell names into the flattened output.
+function buildSmapFromLayers(layers, mapName, renameLog){
   resolveModel();
   const normalPosList = [], rssiPosList = [], reflectorPosList = [];
   const mergedExtra = {};
@@ -16242,7 +16271,9 @@ function buildSmapFromLayers(layers, mapName){
       }
     }
     const transformedExtra = transformDeepClone(layer.extra, layer);
-    dedupeMergedPointNames(transformedExtra, mergedPointNames);
+    const renames = new Map();
+    dedupeMergedPointNames(transformedExtra, mergedPointNames, renames);
+    if(renameLog) renameLog.set(layer.id, renames);
     for(const key of Object.keys(transformedExtra)){
       if(Array.isArray(transformedExtra[key])){
         if(!Array.isArray(mergedExtra[key])) mergedExtra[key] = [];
@@ -16302,6 +16333,342 @@ function exportAllLayersSeparately(){
   });
 }
 document.getElementById('btnExportLayers').addEventListener('click', exportAllLayersSeparately);
+
+// ---------------- RDS scene export ----------------
+// An RDS .scene wraps one flattened map (logicalMap) together with the
+// robots that run it, plus bin groups (binAreas) and mutex groups
+// (blockGroup). The robot info can't be derived from the map, so it's
+// loaded once from an existing .scene ("Load robots from .scene") and kept
+// in the project as state.rdsRobots -- only the group(s) and robots, nothing
+// else from that file. Everything else is rebuilt on every export, in the
+// shape the reference scene (Features/rds.scene/rds 1.scene) uses:
+//   - .smap-only properties (direction, movestyle, spin, recfile, ...) are
+//     dropped; points get bindRobotMap + label, ParkPoint/ChargePoint get
+//     parkPoint/chargePoint, curves keep only bindRobotMap, bins get
+//     bindRobotMap + 3DProperty.
+//   - areas[0].maps lists every robot with the exported .smap's name + md5,
+//     so the .smap is downloaded alongside the .scene (same bytes hashed).
+//   - Per grid-pattern column/row along its connect axis (one aisle):
+//       Mutex_<aisle>: the aisle's points + the paths between them (no road
+//         points, no paths to the road, no pickups).
+//       Mutex_<pickup name>: pickup point + its pre point + path(s) between
+//         (scenePickups).
+//       <aisle> bin group: its bins in row order, type OneLayerStack,
+//         prePoint = the point carrying the bin named <pickupPrefix><aisle>
+//         (e.g. pre-D_1). An aisle with no such bin gets no bin group.
+const SCENE_3D_PROPERTY = '{"baseGround":0,"binHeight":0.5,"binLength":0.8,"binType":"Shelf","binWidth":0.8,"shelfHeight":0.75}';
+
+function sceneProp(key, type, valueField, value, tag){
+  const p = {key, type, value:'', tag: tag||''};
+  p[valueField] = value;
+  return p;
+}
+// A property copied from .smap form ({key,type,value:<base64>,xxxValue})
+// into scene form ({key,type,value:'',tag:'',xxxValue}).
+function sceneCopyProp(p){
+  const out = {key:p.key, type:p.type, value:'', tag:p.tag||''};
+  for(const k of Object.keys(p)){
+    if(/Value$/.test(k)) out[k] = p[k];
+  }
+  return out;
+}
+function scenePos(pos){
+  return {x:(pos&&pos.x)||0, y:(pos&&pos.y)||0, z:0};
+}
+function randomSceneColor(){
+  return '#'+Math.floor(Math.random()*0xffffff).toString(16).padStart(6,'0');
+}
+function sceneAllRobots(rds){
+  return rds.groups.flatMap(g=>g.robot||[]);
+}
+
+function updateSceneMenu(){
+  const info = document.getElementById('sceneRobotsInfo');
+  const exp = document.getElementById('btnExportScene');
+  if(!info || !exp) return;
+  const rds = state.rdsRobots;
+  if(rds && rds.groups && rds.groups.length){
+    const robots = sceneAllRobots(rds);
+    info.textContent = robots.length+' robot'+(robots.length===1?'':'s')+' in '+rds.groups.map(g=>g.name).join(', ');
+    exp.disabled = false;
+  } else {
+    info.textContent = 'No robots loaded';
+    exp.disabled = true;
+  }
+}
+
+function loadSceneRobots(data, fileName){
+  if(!data || !Array.isArray(data.robotGroup) || !data.robotGroup.length) throw new Error('no robotGroup in this file');
+  const groups = data.robotGroup.map(g=>({
+    name: g.name||'',
+    property: Array.isArray(g.property) ? g.property : [],
+    robot: (Array.isArray(g.robot) ? g.robot : []).map(r=>({id:String(r.id), property:Array.isArray(r.property)?r.property:[]})),
+    desc: g.desc||'',
+  }));
+  if(!groups.some(g=>g.robot.length)) throw new Error('the robot group has no robots');
+  const area = Array.isArray(data.areas) && data.areas[0];
+  state.rdsRobots = {
+    source: fileName||'',
+    areaName: (area && area.name) || 'Area-01',
+    groups,
+  };
+  updateSceneMenu();
+  scheduleAutosave();
+}
+
+// Aisles = one chain per grid-pattern column/row along its connect axis
+// (gridConnectionChains, connector role only), with cell names mapped
+// through the flatten's renames. The aisle's name comes from its points'
+// own RDS names (D_1_1 .. D_1_9 -> D_1), so it always matches the bins.
+function sceneAisles(renameLog){
+  const aisles = [];
+  for(const grid of state.gridPatterns){
+    const layer = getLayer(grid.layerId);
+    if(!layer || !layer.visible || layer.kind==='image') continue;
+    const rule = layer.rdsRule || {};
+    const sep = rule.sep!=null ? rule.sep : '_';
+    const pre = rule.pickupPrefix || 'pre-';
+    const re = new RegExp('^(.+)'+sep.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'(\\d+)$');
+    const renames = (renameLog && renameLog.get(layer.id)) || new Map();
+    const outer = grid.connectAxis==='y' ? grid.countX : grid.countY;
+    const chains = gridConnectionChains(grid).slice(0, outer);
+    chains.forEach((chain, idx)=>{
+      if(!chain.length) return;
+      const bins = [];
+      const baseCount = new Map();
+      for(const name of chain){
+        for(const e of allBinLocationEntriesForPoint(layer, name)){
+          const n = e.instanceName||'';
+          if(pre && n.startsWith(pre)) continue;
+          const m = re.exec(n);
+          if(!m) continue;
+          bins.push({name:n, base:m[1], row:parseInt(m[2],10)});
+          baseCount.set(m[1], (baseCount.get(m[1])||0)+1);
+        }
+      }
+      let base = null, best = 0;
+      for(const [b,c] of baseCount) if(c>best){ best=c; base=b; }
+      aisles.push({
+        gridId: grid.id, index: idx+1, base, prePrefix: pre,
+        points: chain.map(n=>renames.get(n)||n),
+        bins: bins.filter(b=>b.base===base).sort((a,b)=>a.row-b.row).map(b=>b.name),
+      });
+    });
+  }
+  return aisles;
+}
+
+// Pickups = every AP with a paired pre point (__pairedLM, set by the Pickup
+// tool). Each named one becomes its own mutex zone: the pickup point, its
+// pre point and the path(s) between them -- nothing else (not the far point,
+// not the road). Named = the AP carries an RDS name and the pre point
+// carries <pickupPrefix><that name>; anything else is reported, not grouped.
+function scenePickups(renameLog){
+  const pickups = [];
+  for(const layer of state.layers){
+    if(!layer.visible || layer.kind==='image') continue;
+    const pts = layer.extra && layer.extra.advancedPointList;
+    if(!Array.isArray(pts)) continue;
+    const pre = (layer.rdsRule && layer.rdsRule.pickupPrefix) || 'pre-';
+    const renames = (renameLog && renameLog.get(layer.id)) || new Map();
+    for(const pt of pts){
+      const paired = pt.__pairedLM && pt.__pairedLM.name;
+      if(!paired) continue;
+      const apNames = allBinLocationEntriesForPoint(layer, pt.instanceName).map(e=>e.instanceName||'').filter(n=>n && !n.startsWith(pre));
+      const lmNames = new Set(allBinLocationEntriesForPoint(layer, paired).map(e=>e.instanceName));
+      const name = apNames.find(n=>lmNames.has(pre+n)) || null;
+      pickups.push({name, ap: renames.get(pt.instanceName)||pt.instanceName, pre: renames.get(paired)||paired});
+    }
+  }
+  return pickups;
+}
+
+function buildSceneFromSmap(smap, smapFileName, md5, aisles, pickups){
+  const rds = state.rdsRobots;
+  const robots = sceneAllRobots(rds);
+  const bindValue = robots.map(r=>r.id+':'+smapFileName).join(',');
+  const perRobotTag = robots.map(r=>r.id+':1').join(',');
+  const bind = ()=>sceneProp('bindRobotMap','string','stringValue',bindValue);
+
+  const advancedPoints = (smap.advancedPointList||[]).map(pt=>{
+    const property = [bind(), sceneProp('label','string','stringValue','')];
+    if(pt.className==='ParkPoint') property.push(sceneProp('parkPoint','bool','boolValue',true,perRobotTag));
+    if(pt.className==='ChargePoint') property.push(sceneProp('chargePoint','bool','boolValue',true,perRobotTag));
+    return {className:pt.className, instanceName:pt.instanceName, pos:scenePos(pt.pos), dir:pt.dir||0, property, ignoreDir:!!pt.ignoreDir, desc:''};
+  });
+  const endPos = e=>({className:'', instanceName:(e&&e.instanceName)||'', pos:scenePos(e&&e.pos), dir:0, property:[], ignoreDir:false, desc:''});
+  const advancedCurves = (smap.advancedCurveList||[]).map(c=>({
+    className:c.className, instanceName:c.instanceName,
+    startPos:endPos(c.startPos), endPos:endPos(c.endPos),
+    controlPos1:scenePos(c.controlPos1), controlPos2:scenePos(c.controlPos2),
+    property:[bind()], desc:'', devices:[],
+  }));
+  const binLocationsList = (smap.binLocationsList||[]).map(w=>({
+    binLocationList: (w.binLocationList||[]).map(b=>{
+      const property = (b.property||[]).filter(p=>p.key!=='bindRobotMap' && p.key!=='3DProperty').map(sceneCopyProp);
+      property.push(bind(), sceneProp('3DProperty','json','stringValue',SCENE_3D_PROPERTY));
+      return {className:b.className||'GeneralLocation', instanceName:b.instanceName, groupName:b.groupName||'', pointName:b.pointName, pos:scenePos(b.pos), property, desc:''};
+    }),
+  }));
+
+  // Groups.
+  const binPoint = new Map();
+  for(const w of binLocationsList) for(const b of w.binLocationList) if(!binPoint.has(b.instanceName)) binPoint.set(b.instanceName, b.pointName);
+  const blockGroup = [], binAreas = [], skipped = [], unnamed = [];
+  for(const a of aisles){
+    if(!a.base){ unnamed.push(a); continue; }
+    const set = new Set(a.points);
+    const curves = advancedCurves.filter(c=>set.has(c.startPos.instanceName) && set.has(c.endPos.instanceName)).map(c=>c.instanceName);
+    blockGroup.push({
+      name:'Mutex_'+a.base,
+      blockName:[...a.points, ...curves],
+      property:[sceneProp('color','string','stringValue',randomSceneColor()), sceneProp('type','complexGroup','stringValue','{"Mutex":{}}')],
+    });
+    const prePoint = binPoint.get(a.prePrefix+a.base);
+    if(!prePoint){ skipped.push(a.base); continue; }
+    binAreas.push({
+      name:a.base,
+      locationNameList:a.bins,
+      property:[
+        sceneProp('color','string','stringValue',randomSceneColor()),
+        sceneProp('prePoint','string','stringValue',prePoint),
+        sceneProp('type','complexGroup','stringValue','{"OneLayerStack":{}}'),
+      ],
+      desc:'',
+    });
+  }
+
+  const unnamedPickups = [];
+  let pickupGroups = 0;
+  for(const p of (pickups||[])){
+    if(!p.name){ unnamedPickups.push(p.ap); continue; }
+    const curves = advancedCurves.filter(c=>{
+      const a = c.startPos.instanceName, b = c.endPos.instanceName;
+      return (a===p.pre && b===p.ap) || (a===p.ap && b===p.pre);
+    }).map(c=>c.instanceName);
+    blockGroup.push({
+      name:'Mutex_'+p.name,
+      blockName:[p.ap, p.pre, ...curves],
+      property:[sceneProp('color','string','stringValue',randomSceneColor()), sceneProp('type','complexGroup','stringValue','{"Mutex":{}}')],
+    });
+    pickupGroups++;
+  }
+
+  const scene = {
+    desc:'',
+    robotGroup: rds.groups.map(g=>({name:g.name, robot:g.robot, property:g.property, desc:g.desc||''})),
+    labels:[],
+    areas:[{
+      name: rds.areaName||'Area-01',
+      pos:{x:0,y:0,z:0},
+      maps: robots.map(r=>({robotId:r.id, mapName:smapFileName, md5})),
+      logicalMap:{
+        advancedPoints, advancedCurves, advancedBlocks:[], binLocationsList,
+        wallsList:[], modelsList:[], windowsList:[], externalDeviceList:[], workAreaList:[], advancedAreaList:[],
+      },
+      backgroundImage:{fileName:'', posList:[], property:[]},
+    }],
+    blockGroup, lifts:[], doors:[], binMonitors:[], binAreas, terminals:[], terminalGroups:[],
+  };
+  return {scene, skipped, unnamed, unnamedPickups, pickupGroups, counts:{robots:robots.length, points:advancedPoints.length, curves:advancedCurves.length,
+    bins:binLocationsList.reduce((n,w)=>n+w.binLocationList.length,0), mutex:blockGroup.length, binAreas:binAreas.length}};
+}
+
+// Compresses "D_74, D_75, ... D_92" into "D_74–D_92".
+function sceneCompactNames(names){
+  const parsed = names.map(n=>{ const m=/^(.*?)(\d+)$/.exec(n); return m?{p:m[1],n:parseInt(m[2],10),s:n}:{p:n,n:NaN,s:n}; });
+  const out = [];
+  for(let i=0;i<parsed.length;){
+    let j=i;
+    while(j+1<parsed.length && parsed[j+1].p===parsed[i].p && parsed[j+1].n===parsed[j].n+1) j++;
+    out.push(j>i ? parsed[i].s+'–'+parsed[j].s : parsed[i].s);
+    i=j+1;
+  }
+  return out.join(', ');
+}
+
+function exportScene(){
+  if(!state.rdsRobots){ alert('Load robots from a .scene first.'); return; }
+  const visible = state.layers.filter(l=>l.visible && l.kind!=='image');
+  if(!visible.length){ alert('No visible layers to export.'); return; }
+  const def = 'stitched_'+new Date().toISOString().replace(/[:.]/g,'-');
+  let name = prompt('Map name (the .smap and .scene are both saved under it):', def);
+  if(name==null) return;
+  name = safeFileName(name.replace(/\.(smap|scene)$/i,'')) || def;
+  const renameLog = new Map();
+  const smap = buildSmapFromLayers(visible, name, renameLog);
+  const smapText = JSON.stringify(smap);
+  const smapFile = name+'.smap';
+  const md5 = md5Hex(new TextEncoder().encode(smapText));
+  const res = buildSceneFromSmap(smap, smapFile, md5, sceneAisles(renameLog), scenePickups(renameLog));
+  downloadBlob(new Blob([smapText], {type:'application/json'}), smapFile);
+  setTimeout(()=>downloadJSON(res.scene, name+'.scene'), 150);
+  const c = res.counts;
+  let msg = 'Scene exported: '+name+'.scene (+ '+smapFile+') · '+c.robots+' robots · '+c.points+' points · '+c.curves+' paths · '+c.bins+' bins · '+c.mutex+' mutex groups ('+(c.mutex-res.pickupGroups)+' aisles + '+res.pickupGroups+' pickups) · '+c.binAreas+' bin groups.';
+  if(res.skipped.length) msg += ' No pre-point, so no bin group: '+sceneCompactNames(res.skipped)+'.';
+  if(res.unnamed.length) msg += ' '+res.unnamed.length+' grid line(s) have no RDS names, so no groups.';
+  if(res.unnamedPickups.length) msg += ' '+res.unnamedPickups.length+' pickup(s) have no RDS name + pre- name, so no mutex group.';
+  document.getElementById('sceneResultText').textContent = msg;
+  document.getElementById('sceneResultBanner').hidden = false;
+}
+
+// MD5 (RFC 1321) of a byte array, as lowercase hex -- RDS checks each map
+// against the md5 listed in the scene, and WebCrypto has no MD5.
+function md5Hex(bytes){
+  const K = new Int32Array(64), S = [7,12,17,22,5,9,14,20,4,11,16,23,6,10,15,21];
+  for(let i=0;i<64;i++) K[i] = Math.floor(Math.abs(Math.sin(i+1))*4294967296)|0;
+  const len = bytes.length, nBlocks = ((len+8)>>>6)+1;
+  const buf = new Uint8Array(nBlocks*64);
+  buf.set(bytes); buf[len] = 0x80;
+  const bitLen = len*8;
+  const dv = new DataView(buf.buffer);
+  dv.setUint32(buf.length-8, bitLen>>>0, true);
+  dv.setUint32(buf.length-4, Math.floor(bitLen/4294967296), true);
+  let a0=0x67452301|0, b0=0xefcdab89|0, c0=0x98badcfe|0, d0=0x10325476|0;
+  const M = new Int32Array(16);
+  for(let off=0; off<buf.length; off+=64){
+    for(let i=0;i<16;i++) M[i] = dv.getInt32(off+i*4, true);
+    let A=a0, B=b0, C=c0, D=d0;
+    for(let i=0;i<64;i++){
+      let F, g;
+      if(i<16){ F=(B&C)|(~B&D); g=i; }
+      else if(i<32){ F=(D&B)|(~D&C); g=(5*i+1)&15; }
+      else if(i<48){ F=B^C^D; g=(3*i+5)&15; }
+      else { F=C^(B|~D); g=(7*i)&15; }
+      const s = S[(i>>4)*4+(i&3)];
+      F = (F + A + K[i] + M[g])|0;
+      A = D; D = C; C = B;
+      B = (B + ((F<<s)|(F>>>(32-s))))|0;
+    }
+    a0=(a0+A)|0; b0=(b0+B)|0; c0=(c0+C)|0; d0=(d0+D)|0;
+  }
+  const out = new DataView(new ArrayBuffer(16));
+  out.setInt32(0,a0,true); out.setInt32(4,b0,true); out.setInt32(8,c0,true); out.setInt32(12,d0,true);
+  let hex=''; for(let i=0;i<16;i++) hex += out.getUint8(i).toString(16).padStart(2,'0');
+  return hex;
+}
+
+const sceneMenu = document.getElementById('sceneMenu');
+document.getElementById('btnSceneMenu').addEventListener('click', e=>{ e.stopPropagation(); sceneMenu.hidden = !sceneMenu.hidden; });
+document.addEventListener('click', e=>{ if(!sceneMenu.hidden && !sceneMenu.contains(e.target)) sceneMenu.hidden = true; });
+document.getElementById('btnLoadSceneRobots').addEventListener('click', ()=>{ sceneMenu.hidden = true; document.getElementById('fileInputSceneRobots').click(); });
+document.getElementById('btnExportScene').addEventListener('click', ()=>{ sceneMenu.hidden = true; exportScene(); });
+document.getElementById('btnSceneResultOk').addEventListener('click', ()=>{ document.getElementById('sceneResultBanner').hidden = true; });
+document.getElementById('fileInputSceneRobots').addEventListener('change', e=>{
+  const file = e.target.files[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = ()=>{
+    try{
+      loadSceneRobots(JSON.parse(reader.result), file.name);
+      const robots = sceneAllRobots(state.rdsRobots);
+      document.getElementById('sceneResultText').textContent = 'Loaded '+robots.length+' robots ('+robots.map(r=>r.id).join(', ')+') from '+file.name+'. They are saved with the project.';
+      document.getElementById('sceneResultBanner').hidden = false;
+    }catch(err){ alert('Could not load robots from '+file.name+': '+err.message); }
+  };
+  reader.readAsText(file);
+  e.target.value='';
+});
+updateSceneMenu();
 document.getElementById('btnExportThisLayer').addEventListener('click', ()=>{
   const layer = getActiveLayer();
   if(layer && layer.kind!=='image') exportLayerSmap(layer);
@@ -16331,6 +16698,7 @@ function serializeProject(){
     gridPatterns: state.gridPatterns,
     pathPatterns: state.pathPatterns,
     robotFootprint: state.robotFootprint,
+    rdsRobots: state.rdsRobots,
   };
 }
 function loadProjectData(data){
@@ -16377,6 +16745,8 @@ function loadProjectData(data){
   state.pathPatterns = Array.isArray(data.pathPatterns) ? data.pathPatterns : [];
   state.pathPatternArm = null;
   if(data.robotFootprint) state.robotFootprint = data.robotFootprint;
+  state.rdsRobots = data.rdsRobots || null;
+  updateSceneMenu();
   for(const layer of state.layers){ normalizeCurvePairs(layer); normalizeAreaRects(layer); normalizeBinLocationsList(layer); migrateStationPickupLegs(layer); }
   pruneInvalidRelations();
   prunePatterns();
