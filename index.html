@@ -368,6 +368,42 @@
   header.tb-tight .tool-btn{padding:4px 2px;}
   header.tb-tight .tool-btn .tool-btn-label{white-space:normal; text-align:center; line-height:1.05; font-size:10.5px;}
   header.tb-icons .tool-btn .tool-btn-label{display:none;}   /* last resort: icons only, names stay in the tooltips */
+
+  /* ---------- one-row header: logo | tool keys | file menu ----------
+     The old separate top bar is folded into the toolbar row. Keys keep a fixed keycap
+     shape (1.25 : 1) instead of stretching; on narrow windows the logo turns into its
+     badge, the file menu goes icon-only, and the toolbar's auto-fit steps the keys down. */
+  body > header{align-items:center; justify-content:space-between; gap:14px; padding:10px 12px 22px;}
+  body > header .brand-row{flex:0 0 auto; height:auto; padding:0; border:none; gap:8px; position:relative; z-index:1;}
+  body > header .brand-row svg{display:none;}
+  body > header .brand-row h1{font-size:19px; font-weight:900; color:var(--brand); white-space:nowrap; margin:0;}
+  body > header .keys-wrap{display:flex; gap:10px; align-items:flex-start; flex:0 0 auto;}
+  body > header .tgroup{flex:0 0 auto;}
+  body > header .tool-btn{flex:0 0 auto; width:65px; height:52px; gap:4px; border-radius:13px; padding:3px 4px;}
+  body > header .tool-btn svg{width:21px; height:21px;}
+  body > header .tool-btn .tool-btn-label{font-size:11.5px; white-space:normal; text-align:center; line-height:1.05;}
+  body > header .tool-btn .tool-btn-key{bottom:-14px; font-size:11px; padding:1px 6px 2px;}
+  body > header.tb-compact .tool-btn{width:58px; height:48px;}
+  body > header.tb-tight .tool-btn{width:52px; height:44px;}
+  body > header.tb-icons .tool-btn{width:44px; height:44px;}
+  .menu-right{display:grid; grid-template-columns:repeat(6,max-content); gap:2px; align-self:center; flex:0 1 auto; position:relative; z-index:1;}
+  .menu-right .io-btn{flex-direction:row; align-items:center; justify-content:flex-start; gap:5px; height:26px; min-width:0; padding:0 7px; border:none; border-radius:13px; background:none; color:var(--ink); font-size:11.5px; white-space:nowrap;}
+  .menu-right .io-btn svg{width:15px; height:15px; flex:0 0 auto;}
+  .menu-right .io-btn .tool-btn-label{font-size:11.5px; font-weight:700; opacity:1;}
+  .menu-right .io-btn:hover{background:var(--panel-2); color:var(--accent);}
+  .menu-right .io-btn:focus-visible{outline:none; box-shadow:var(--focus);}
+  .menu-right .scene-menu-wrap{display:flex;}
+  @media (max-width:1500px){
+    body > header{gap:8px;}
+    body > header .brand-row h1{display:none;}
+    body > header .brand-row svg{display:block;}
+    .menu-right .io-btn{width:32px; height:30px; justify-content:center; padding:0;}
+    .menu-right .io-btn .tool-btn-label{display:none;}
+    .menu-right .io-btn svg{width:17px; height:17px;}
+  }
+  /* the map runs edge to edge (no card margin around it) */
+  .main-col{padding:0;}
+  main{box-shadow:none;}
   /* Optional 3D toolbar keys (Features > 3D toolbar keys). The keys are drawn on a canvas behind the real buttons;
      the buttons stay where they are, see-through, with their icon, name and key tab on top. */
   body.keys-3d > header{position:relative; padding:16px 20px 48px; gap:26px; --kg:10px; background:var(--kb-plate);}
@@ -689,93 +725,112 @@
     main{position:fixed; inset:0;}
     canvas{width:100%; height:100%;}
   }
+  .main-col{padding:0;}
+  main{box-shadow:none;}
+  /* one-row header with 3D keys (after the 3D section so these win) */
+  body.keys-3d > header{padding:12px 12px 40px; gap:10px; --kg:6px;}
+  body.keys-3d > header .keys-wrap{gap:12px;}
+  /* hide / show the whole top row (logo, keys, file menu); shortcuts keep working */
+  body > header{position:relative;}
+  .top-handle{position:absolute; right:8px; bottom:4px; z-index:2; width:30px; height:18px; display:inline-flex; align-items:center; justify-content:center;
+    border:none; border-radius:8px; background:var(--handle); color:#ffffff; cursor:pointer; box-shadow:0 2px 0 var(--handle-shadow); font:900 13px/1 var(--font-ui); padding:0;}
+  .top-handle:focus-visible, .top-restore:focus-visible{outline:none; box-shadow:var(--focus);}
+  .top-restore{display:none; position:fixed; top:0; left:50%; transform:translateX(-50%); z-index:30; width:46px; height:18px; align-items:center; justify-content:center;
+    border:none; border-radius:0 0 9px 9px; background:var(--handle); color:#ffffff; cursor:pointer; box-shadow:0 2px 0 var(--handle-shadow); font:900 13px/1 var(--font-ui); padding:0;}
+  body.top-collapsed > header{display:none !important;}
+  body.top-collapsed .top-restore{display:inline-flex;}
+  body.top-collapsed .no-layer-banner, body.top-collapsed .restore-banner:not([style*="bottom"]){margin-top:16px;}
+  @media print{ .top-restore{display:none !important;} }
 </style>
 </head>
 <body>
 
 <!-- Icons in the top bar and toolbar: Phosphor Icons (fill), MIT licence, https://phosphoricons.com -->
-<div class="topbar">
+<header>
   <div class="brand-row">
     <svg viewBox="0 0 24 24" width="18" height="18"><rect width="24" height="24" rx="5" fill="var(--accent)"></rect><path d="M7 16V8l5 8V8" stroke="var(--accent-ink)" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"></path></svg>
     <h1>SMAP Studio</h1>
   </div>
-  <button class="io-btn" id="btnUndo" title="Undo (Ctrl+Z)" disabled><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M224 128a96 96 0 0 1-94.71 96H128a95.38 95.38 0 0 1-65.9-26.2a8 8 0 0 1 11-11.63a80 80 0 1 0-1.67-114.78a3 3 0 0 1-.26.25l-10.54 9.65l17 17A8 8 0 0 1 72 112H24a8 8 0 0 1-8-8V56a8 8 0 0 1 13.66-5.7L49.31 70l10.94-10A96 96 0 0 1 224 128"/></svg><span class="tool-btn-label">Undo</span></button>
-  <button class="io-btn" id="btnSaveProject" title="Save Project"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M219.31 72L184 36.69A15.86 15.86 0 0 0 172.69 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V83.31A15.86 15.86 0 0 0 219.31 72M208 208h-24v-56a16 16 0 0 0-16-16H88a16 16 0 0 0-16 16v56H48V48h124.69L208 83.31ZM160 72a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h56a8 8 0 0 1 8 8"/></svg><span class="tool-btn-label">Save</span></button>
-  <button class="io-btn" id="btnLoadProject" title="Load Project"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M245 110.64a16 16 0 0 0-13-6.64h-16V88a16 16 0 0 0-16-16h-69.33l-27.73-20.8a16.14 16.14 0 0 0-9.6-3.2H40a16 16 0 0 0-16 16v144a8 8 0 0 0 8 8h179.1a8 8 0 0 0 7.59-5.47l28.49-85.47a16.05 16.05 0 0 0-2.18-14.42M93.34 64l29.86 22.4A8 8 0 0 0 128 88h72v16H69.77a16 16 0 0 0-15.18 10.94L40 158.7V64Z"/></svg><span class="tool-btn-label">Load</span></button>
-  <button class="io-btn" id="btnExportSmap" title="Export .smap"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 112v96a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16v-96a16 16 0 0 1 16-16h64v48a8 8 0 0 0 16 0V96h64a16 16 0 0 1 16 16m-80-68.69l26.34 26.35a8 8 0 0 0 11.32-11.32l-40-40a8 8 0 0 0-11.32 0l-40 40a8 8 0 0 0 11.32 11.32L120 43.31V96h16Z"/></svg><span class="tool-btn-label">Export</span></button>
-  <button class="io-btn" id="btnExportLayers" title="One .smap per layer"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor"><path d="m220 169.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82"/><path d="m220 121.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82"/><path d="m28 86.91l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 0 0 0-13.82l-96-56a8 8 0 0 0-8.06 0l-96 56a8 8 0 0 0 0 13.82"/></g></svg><span class="tool-btn-label">Export layers</span></button>
-  <div class="scene-menu-wrap">
-    <button class="io-btn" id="btnSceneMenu" title="RDS scene: load robots / export .scene"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M200 40H56a16 16 0 0 0-16 16v112a16 16 0 0 0 16 16h64v16H88a8 8 0 0 0 0 16h80a8 8 0 0 0 0-16h-32v-16h64a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16M96 124a16 16 0 1 1 16-16a16 16 0 0 1-16 16m64 0a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/></svg><span class="tool-btn-label">Scene</span></button>
-    <div class="scene-menu" id="sceneMenu" hidden>
-      <button id="btnLoadSceneRobots">Load robots from .scene…<small id="sceneRobotsInfo">No robots loaded</small></button>
-      <button id="btnExportScene" disabled>Export .scene…<small>All visible layers, flattened</small></button>
+  <div class="keys-wrap">
+    <div class="tgroup tg-select">
+      <div class="tgroup-label">Select</div>
+      <div class="tgroup-row">
+        <button class="tool-btn" data-tool="select" title="Select (S)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="m220.49 207.8l-12.69 12.69a12 12 0 0 1-17 0l-56.57-56.57L115 214.08l-.13.33a15.84 15.84 0 0 1-14.61 9.59h-.78a15.82 15.82 0 0 1-14.41-11L32.8 52.92A15.95 15.95 0 0 1 52.92 32.8L213 85.07a16 16 0 0 1 1.41 29.8l-.33.13l-50.16 19.27l56.57 56.56a12 12 0 0 1 0 16.97"/></svg><span class="tool-btn-label">Select</span><kbd class="tool-btn-key">S</kbd></button>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="tgroup tg-transform">
+      <div class="tgroup-label">Transform</div>
+      <div class="tgroup-row">
+        <button class="tool-btn" data-tool="pan" title="Pan (H, or hold Space)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 64v90.93c0 46.2-36.85 84.55-83 85.06a83.7 83.7 0 0 1-60.4-24.59C50.79 192.33 26.15 136 26.15 136a16 16 0 0 1 6.53-22.23c7.66-4 17.1-.84 21.4 6.62l21 36.44a6.09 6.09 0 0 0 6 3.09h.12a8.19 8.19 0 0 0 6.8-8.18V48a16 16 0 0 1 16.77-16c8.61.4 15.23 7.82 15.23 16.43V112a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25V32a16 16 0 0 1 16.77-16c8.61.4 15.23 7.82 15.23 16.43V120a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25v-55.3c0-8.61 6.62-16 15.23-16.43A16 16 0 0 1 216 64"/></svg><span class="tool-btn-label">Pan</span><kbd class="tool-btn-key">H</kbd></button>
+        <button class="tool-btn" data-tool="move" title="Move layer (V)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M96 136H64v24a8 8 0 0 1-13.66 5.66l-32-32a8 8 0 0 1 0-11.32l32-32A8 8 0 0 1 64 96v24h32a8 8 0 0 1 0 16m0-72h24v32a8 8 0 0 0 16 0V64h24a8 8 0 0 0 5.66-13.66l-32-32a8 8 0 0 0-11.32 0l-32 32A8 8 0 0 0 96 64m141.66 58.34l-32-32A8 8 0 0 0 192 96v24h-32a8 8 0 0 0 0 16h32v24a8 8 0 0 0 13.66 5.66l32-32a8 8 0 0 0 0-11.32M160 192h-24v-32a8 8 0 0 0-16 0v32H96a8 8 0 0 0-5.66 13.66l32 32a8 8 0 0 0 11.32 0l32-32A8 8 0 0 0 160 192"/></svg><span class="tool-btn-label">Move</span><kbd class="tool-btn-key">V</kbd></button>
+        <button class="tool-btn" data-tool="rotate" title="Rotate layer (R)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M240 56v48a8 8 0 0 1-8 8h-48a8 8 0 0 1-5.66-13.66l17-17l-10.55-9.65l-.25-.24a80 80 0 1 0-1.67 114.78a8 8 0 1 1 11 11.63A95.44 95.44 0 0 1 128 224h-1.32a96 96 0 1 1 69.07-164l10.93 10l19.66-19.7A8 8 0 0 1 240 56"/></svg><span class="tool-btn-label">Rotate</span><kbd class="tool-btn-key">R</kbd></button>
+        <button class="tool-btn" data-tool="align" title="Align the layer to a line (G)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 128a8 8 0 0 1-8 8h-32v72a16 16 0 0 1-16 16H96a16 16 0 0 1-16-16v-72H48a8 8 0 0 1 0-16h32V48a16 16 0 0 1 16-16h64a16 16 0 0 1 16 16v72h32a8 8 0 0 1 8 8"/></svg><span class="tool-btn-label">Align</span><kbd class="tool-btn-key">G</kbd></button>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="tgroup tg-edit">
+      <div class="tgroup-label">Edit</div>
+      <div class="tgroup-row">
+        <button class="tool-btn" data-tool="erase" title="Erase points (E)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M225 80.4L183.6 39a24 24 0 0 0-33.94 0L31 157.66a24 24 0 0 0 0 33.94l30.06 30.06a8 8 0 0 0 5.68 2.34H216a8 8 0 0 0 0-16h-84.7l93.7-93.66a24 24 0 0 0 0-33.94M213.67 103L160 156.69L107.31 104L161 50.34a8 8 0 0 1 11.32 0l41.38 41.38a8 8 0 0 1 0 11.31Z"/></svg><span class="tool-btn-label">Erase</span><kbd class="tool-btn-key">E</kbd></button>
+        <button class="tool-btn" data-tool="draw" title="Draw walls (L)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="m227.32 73.37l-44.69-44.68a16 16 0 0 0-22.63 0L36.69 152A15.86 15.86 0 0 0 32 163.31V208a16 16 0 0 0 16 16h168a8 8 0 0 0 0-16H115.32l112-112a16 16 0 0 0 0-22.63M192 108.69L147.32 64l24-24L216 84.69Z"/></svg><span class="tool-btn-label">Draw</span><kbd class="tool-btn-key">L</kbd></button>
+        <button class="tool-btn" data-tool="reflector" title="Add reflector (K)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M221.87 83.16A104.1 104.1 0 1 1 195.67 49l22.67-22.68a8 8 0 0 1 11.32 11.32L167.6 99.71l-37.71 37.71l-23.95 23.95a40 40 0 0 0 62-35.67a8 8 0 1 1 16-.9a56 56 0 0 1-95.5 42.79a56 56 0 0 1 73.13-84.43l22.73-22.77a87.88 87.88 0 1 0 23.13 29.67a8 8 0 0 1 14.44-6.9"/></svg><span class="tool-btn-label">Reflector</span><kbd class="tool-btn-key">K</kbd></button>
+        <button class="tool-btn" data-tool="boxerase" title="Erase a box (B)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M208 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16M104 200H72a16 16 0 0 1-16-16v-32a8 8 0 0 1 16 0v32h32a8 8 0 0 1 0 16m0-128H72v32a8 8 0 0 1-16 0V72a16 16 0 0 1 16-16h32a8 8 0 0 1 0 16m96 112a16 16 0 0 1-16 16h-32a8 8 0 0 1 0-16h32v-32a8 8 0 0 1 16 0Zm0-80a8 8 0 0 1-16 0V72h-32a8 8 0 0 1 0-16h32a16 16 0 0 1 16 16Z"/></svg><span class="tool-btn-label">Box erase</span><kbd class="tool-btn-key">B</kbd></button>
+        <button class="tool-btn" data-tool="boxsplit" title="Split a selection into a new layer (U)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M120 44v168a4 4 0 0 1-4 4H56a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16h60a4 4 0 0 1 4 4m80-4h-60a4 4 0 0 0-4 4v168a4 4 0 0 0 4 4h60a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16"/></svg><span class="tool-btn-label">Split</span><kbd class="tool-btn-key">U</kbd></button>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="tgroup tg-survey">
+      <div class="tgroup-label">Survey</div>
+      <div class="tgroup-row">
+        <button class="tool-btn" data-tool="measure" title="Measure distance (M)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M235.32 96L96 235.31a16 16 0 0 1-22.63 0l-52.69-52.68a16 16 0 0 1 0-22.63l29.17-29.17a4 4 0 0 1 5.66 0l34.83 34.83a8 8 0 0 0 11.71-.43a8.18 8.18 0 0 0-.6-11.09l-34.63-34.63a4 4 0 0 1 0-5.65l15-15a4 4 0 0 1 5.66 0l34.83 34.83a8 8 0 0 0 11.71-.43a8.18 8.18 0 0 0-.6-11.09L98.83 87.51a4 4 0 0 1 0-5.65l15-15a4 4 0 0 1 5.65 0l34.83 34.83a8 8 0 0 0 11.72-.43a8.18 8.18 0 0 0-.61-11.09l-34.59-34.66a4 4 0 0 1 0-5.65L160 20.69a16 16 0 0 1 22.63 0l52.69 52.68a16 16 0 0 1 0 22.63"/></svg><span class="tool-btn-label">Ruler</span><kbd class="tool-btn-key">M</kbd></button>
+        <button class="tool-btn" data-tool="nav" title="Nav points. Shift-drag to add a path (N)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M128 16a88.1 88.1 0 0 0-88 88c0 75.3 80 132.17 83.41 134.55a8 8 0 0 0 9.18 0C136 236.17 216 179.3 216 104a88.1 88.1 0 0 0-88-88m0 56a32 32 0 1 1-32 32a32 32 0 0 1 32-32"/></svg><span class="tool-btn-label">Nav points</span><kbd class="tool-btn-key">N</kbd></button>
+        <button class="tool-btn" data-tool="path" title="Connect nav points (J)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M228 200a28 28 0 0 1-54.83 8H72a48 48 0 0 1 0-96h96a24 24 0 0 0 0-48H72a8 8 0 0 1 0-16h96a40 40 0 0 1 0 80H72a32 32 0 0 0 0 64h101.17a28 28 0 0 1 54.83 8"/></svg><span class="tool-btn-label">Path</span><kbd class="tool-btn-key">J</kbd></button>
+        <button class="tool-btn" data-tool="area" title="Reflector and shielded areas (A)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M227.81 52.19a28 28 0 0 0-39.6 0a28 28 0 0 0-4 5L148 47.33a28 28 0 0 0-47.8-19.14A28 28 0 0 0 94.7 60L54.58 96.1a28 28 0 0 0-34.39 4.1a28 28 0 0 0 36.7 42.12l76.75 56.28a28 28 0 1 0 46.17-10.39a28 28 0 0 0-3.33-2.84L206.63 100h1.38a28 28 0 0 0 19.8-47.79Zm-66.42 127.86a28 28 0 0 0-18.29 5.64l-76.74-56.28A28.15 28.15 0 0 0 65.29 108l40.12-36.11a28 28 0 0 0 38.37-9.12L180 72.66a27.88 27.88 0 0 0 8.17 19.13a28.6 28.6 0 0 0 3.32 2.85Z"/></svg><span class="tool-btn-label">Area</span><kbd class="tool-btn-key">A</kbd></button>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="tgroup tg-relations">
+      <div class="tgroup-label">Relations</div>
+      <div class="tgroup-row">
+        <button class="tool-btn" data-tool="dist" title="Pin a distance (D)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="m237.66 133.66l-32 32A8 8 0 0 1 192 160v-24H64v24a8 8 0 0 1-13.66 5.66l-32-32a8 8 0 0 1 0-11.32l32-32A8 8 0 0 1 64 96v24h128V96a8 8 0 0 1 13.66-5.66l32 32a8 8 0 0 1 0 11.32"/></svg><span class="tool-btn-label">Dimension</span><kbd class="tool-btn-key">D</kbd></button>
+        <button class="tool-btn" data-tool="constraints" title="Horizontal, vertical, coincident (C)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M208 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16m-92.3 160.49a43.31 43.31 0 0 1-55-66.43l25.37-25.37a43.35 43.35 0 0 1 61.25 0a42.9 42.9 0 0 1 9.95 15.43a8 8 0 1 1-15 5.6a27.33 27.33 0 0 0-44.9-9.72L72 137.37a27.32 27.32 0 0 0 34.68 41.91a8 8 0 1 1 9 13.21Zm79.61-62.55l-25.37 25.37A43 43 0 0 1 139.32 168a43.35 43.35 0 0 1-40.53-28.12a8 8 0 1 1 15-5.6A27.35 27.35 0 0 0 139.28 152a27.14 27.14 0 0 0 19.32-8l25.4-25.37a27.32 27.32 0 0 0-34.68-41.91a8 8 0 1 1-9-13.21a43.32 43.32 0 0 1 55 66.43Z"/></svg><span class="tool-btn-label">Constrain</span><kbd class="tool-btn-key">C</kbd></button>
+        <button class="tool-btn" data-tool="pattern" title="Patterns (P)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 56v60a4 4 0 0 1-4 4h-76V44a4 4 0 0 1 4-4h60a16 16 0 0 1 16 16M116 40H56a16 16 0 0 0-16 16v60a4 4 0 0 0 4 4h76V44a4 4 0 0 0-4-4m96 96h-76v76a4 4 0 0 0 4 4h60a16 16 0 0 0 16-16v-60a4 4 0 0 0-4-4m-172 4v60a16 16 0 0 0 16 16h60a4 4 0 0 0 4-4v-76H44a4 4 0 0 0-4 4"/></svg><span class="tool-btn-label">Pattern</span><kbd class="tool-btn-key">P</kbd></button>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="tgroup tg-annotate">
+      <div class="tgroup-label">Annotate</div>
+      <div class="tgroup-row">
+        <button class="tool-btn" data-tool="annotate" title="Notes, areas and arrows for print (Y)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 48H40a16 16 0 0 0-16 16v160a15.84 15.84 0 0 0 9.25 14.5A16.05 16.05 0 0 0 40 240a15.9 15.9 0 0 0 10.25-3.78l.09-.07L83 208h133a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16m-56 104H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16m0-32H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16"/></svg><span class="tool-btn-label">Annotate</span><kbd class="tool-btn-key">Y</kbd></button>
+      </div>
     </div>
   </div>
-  <button class="io-btn" id="btnExportPng" title="Export PNG"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m-60 48a12 12 0 1 1-12 12a12 12 0 0 1 12-12m60 112H40v-39.31l46.34-46.35a8 8 0 0 1 11.32 0L165 181.66a8 8 0 0 0 11.32-11.32l-17.66-17.65L173 138.34a8 8 0 0 1 11.31 0L216 170.07z"/></svg><span class="tool-btn-label">PNG</span></button>
-  <button class="io-btn" id="btnPrint" title="Print"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M240 96v80a8 8 0 0 1-8 8h-32v32a8 8 0 0 1-8 8H64a8 8 0 0 1-8-8v-32H24a8 8 0 0 1-8-8V96c0-13.23 11.36-24 25.33-24H56V40a8 8 0 0 1 8-8h128a8 8 0 0 1 8 8v32h14.67C228.64 72 240 82.77 240 96M72 72h112V48H72Zm112 88H72v48h112Zm16-44a12 12 0 1 0-12 12a12 12 0 0 0 12-12"/></svg><span class="tool-btn-label">Print</span></button>
-  <button class="io-btn" id="btnTheme" title="Dark / light"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24M40 128a88.1 88.1 0 0 1 88-88v176a88.1 88.1 0 0 1-88-88"/></svg><span class="tool-btn-label">Theme</span></button>
-  <button class="io-btn" id="btnFeaturesToggle" title="Additional features"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M176 56H80a72 72 0 0 0 0 144h96a72 72 0 0 0 0-144m0 112a40 40 0 1 1 40-40a40 40 0 0 1-40 40"/></svg><span class="tool-btn-label">Features</span></button>
-  <button class="io-btn" id="btnShortcutsToggle" title="Keyboard shortcuts"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M224 48H32a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h192a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16M64 168H48a8 8 0 0 1 0-16h16a8 8 0 0 1 0 16m96 0H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16m48 0h-16a8 8 0 0 1 0-16h16a8 8 0 0 1 0 16m0-32H48a8 8 0 0 1 0-16h160a8 8 0 0 1 0 16m0-32H48a8 8 0 0 1 0-16h160a8 8 0 0 1 0 16"/></svg><span class="tool-btn-label">Shortcuts</span></button>
-</div>
-
-<header>
-  <div class="tgroup tg-select">
-    <div class="tgroup-label">Select</div>
-    <div class="tgroup-row">
-      <button class="tool-btn" data-tool="select" title="Select (S)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="m220.49 207.8l-12.69 12.69a12 12 0 0 1-17 0l-56.57-56.57L115 214.08l-.13.33a15.84 15.84 0 0 1-14.61 9.59h-.78a15.82 15.82 0 0 1-14.41-11L32.8 52.92A15.95 15.95 0 0 1 52.92 32.8L213 85.07a16 16 0 0 1 1.41 29.8l-.33.13l-50.16 19.27l56.57 56.56a12 12 0 0 1 0 16.97"/></svg><span class="tool-btn-label">Select</span><kbd class="tool-btn-key">S</kbd></button>
+  <div class="menu-right">
+    <button class="io-btn" id="btnUndo" title="Undo (Ctrl+Z)" disabled><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M224 128a96 96 0 0 1-94.71 96H128a95.38 95.38 0 0 1-65.9-26.2a8 8 0 0 1 11-11.63a80 80 0 1 0-1.67-114.78a3 3 0 0 1-.26.25l-10.54 9.65l17 17A8 8 0 0 1 72 112H24a8 8 0 0 1-8-8V56a8 8 0 0 1 13.66-5.7L49.31 70l10.94-10A96 96 0 0 1 224 128"/></svg><span class="tool-btn-label">Undo</span></button>
+    <button class="io-btn" id="btnSaveProject" title="Save Project"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M219.31 72L184 36.69A15.86 15.86 0 0 0 172.69 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V83.31A15.86 15.86 0 0 0 219.31 72M208 208h-24v-56a16 16 0 0 0-16-16H88a16 16 0 0 0-16 16v56H48V48h124.69L208 83.31ZM160 72a8 8 0 0 1-8 8H96a8 8 0 0 1 0-16h56a8 8 0 0 1 8 8"/></svg><span class="tool-btn-label">Save</span></button>
+    <button class="io-btn" id="btnLoadProject" title="Load Project"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M245 110.64a16 16 0 0 0-13-6.64h-16V88a16 16 0 0 0-16-16h-69.33l-27.73-20.8a16.14 16.14 0 0 0-9.6-3.2H40a16 16 0 0 0-16 16v144a8 8 0 0 0 8 8h179.1a8 8 0 0 0 7.59-5.47l28.49-85.47a16.05 16.05 0 0 0-2.18-14.42M93.34 64l29.86 22.4A8 8 0 0 0 128 88h72v16H69.77a16 16 0 0 0-15.18 10.94L40 158.7V64Z"/></svg><span class="tool-btn-label">Load</span></button>
+    <button class="io-btn" id="btnExportSmap" title="Export .smap"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 112v96a16 16 0 0 1-16 16H56a16 16 0 0 1-16-16v-96a16 16 0 0 1 16-16h64v48a8 8 0 0 0 16 0V96h64a16 16 0 0 1 16 16m-80-68.69l26.34 26.35a8 8 0 0 0 11.32-11.32l-40-40a8 8 0 0 0-11.32 0l-40 40a8 8 0 0 0 11.32 11.32L120 43.31V96h16Z"/></svg><span class="tool-btn-label">Export</span></button>
+    <button class="io-btn" id="btnExportLayers" title="One .smap per layer"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><g fill="currentColor"><path d="m220 169.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82"/><path d="m220 121.09l-92 53.65l-92-53.65a8 8 0 0 0-8 13.82l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 1 0-8.06-13.82"/><path d="m28 86.91l96 56a8 8 0 0 0 8.06 0l96-56a8 8 0 0 0 0-13.82l-96-56a8 8 0 0 0-8.06 0l-96 56a8 8 0 0 0 0 13.82"/></g></svg><span class="tool-btn-label">Export layers</span></button>
+    <div class="scene-menu-wrap">
+      <button class="io-btn" id="btnSceneMenu" title="RDS scene: load robots / export .scene"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M200 40H56a16 16 0 0 0-16 16v112a16 16 0 0 0 16 16h64v16H88a8 8 0 0 0 0 16h80a8 8 0 0 0 0-16h-32v-16h64a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16M96 124a16 16 0 1 1 16-16a16 16 0 0 1-16 16m64 0a16 16 0 1 1 16-16a16 16 0 0 1-16 16"/></svg><span class="tool-btn-label">Scene</span></button>
+      <div class="scene-menu" id="sceneMenu" hidden>
+        <button id="btnLoadSceneRobots">Load robots from .scene…<small id="sceneRobotsInfo">No robots loaded</small></button>
+        <button id="btnExportScene" disabled>Export .scene…<small>All visible layers, flattened</small></button>
+      </div>
     </div>
-  </div>
-  <div class="sep"></div>
-  <div class="tgroup tg-transform">
-    <div class="tgroup-label">Transform</div>
-    <div class="tgroup-row">
-      <button class="tool-btn" data-tool="pan" title="Pan (H, or hold Space)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 64v90.93c0 46.2-36.85 84.55-83 85.06a83.7 83.7 0 0 1-60.4-24.59C50.79 192.33 26.15 136 26.15 136a16 16 0 0 1 6.53-22.23c7.66-4 17.1-.84 21.4 6.62l21 36.44a6.09 6.09 0 0 0 6 3.09h.12a8.19 8.19 0 0 0 6.8-8.18V48a16 16 0 0 1 16.77-16c8.61.4 15.23 7.82 15.23 16.43V112a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25V32a16 16 0 0 1 16.77-16c8.61.4 15.23 7.82 15.23 16.43V120a8 8 0 0 0 8.53 8a8.17 8.17 0 0 0 7.47-8.25v-55.3c0-8.61 6.62-16 15.23-16.43A16 16 0 0 1 216 64"/></svg><span class="tool-btn-label">Pan</span><kbd class="tool-btn-key">H</kbd></button>
-      <button class="tool-btn" data-tool="move" title="Move layer (V)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M96 136H64v24a8 8 0 0 1-13.66 5.66l-32-32a8 8 0 0 1 0-11.32l32-32A8 8 0 0 1 64 96v24h32a8 8 0 0 1 0 16m0-72h24v32a8 8 0 0 0 16 0V64h24a8 8 0 0 0 5.66-13.66l-32-32a8 8 0 0 0-11.32 0l-32 32A8 8 0 0 0 96 64m141.66 58.34l-32-32A8 8 0 0 0 192 96v24h-32a8 8 0 0 0 0 16h32v24a8 8 0 0 0 13.66 5.66l32-32a8 8 0 0 0 0-11.32M160 192h-24v-32a8 8 0 0 0-16 0v32H96a8 8 0 0 0-5.66 13.66l32 32a8 8 0 0 0 11.32 0l32-32A8 8 0 0 0 160 192"/></svg><span class="tool-btn-label">Move</span><kbd class="tool-btn-key">V</kbd></button>
-      <button class="tool-btn" data-tool="rotate" title="Rotate layer (R)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M240 56v48a8 8 0 0 1-8 8h-48a8 8 0 0 1-5.66-13.66l17-17l-10.55-9.65l-.25-.24a80 80 0 1 0-1.67 114.78a8 8 0 1 1 11 11.63A95.44 95.44 0 0 1 128 224h-1.32a96 96 0 1 1 69.07-164l10.93 10l19.66-19.7A8 8 0 0 1 240 56"/></svg><span class="tool-btn-label">Rotate</span><kbd class="tool-btn-key">R</kbd></button>
-      <button class="tool-btn" data-tool="align" title="Align the layer to a line (G)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 128a8 8 0 0 1-8 8h-32v72a16 16 0 0 1-16 16H96a16 16 0 0 1-16-16v-72H48a8 8 0 0 1 0-16h32V48a16 16 0 0 1 16-16h64a16 16 0 0 1 16 16v72h32a8 8 0 0 1 8 8"/></svg><span class="tool-btn-label">Align</span><kbd class="tool-btn-key">G</kbd></button>
-    </div>
-  </div>
-  <div class="sep"></div>
-  <div class="tgroup tg-edit">
-    <div class="tgroup-label">Edit</div>
-    <div class="tgroup-row">
-      <button class="tool-btn" data-tool="erase" title="Erase points (E)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M225 80.4L183.6 39a24 24 0 0 0-33.94 0L31 157.66a24 24 0 0 0 0 33.94l30.06 30.06a8 8 0 0 0 5.68 2.34H216a8 8 0 0 0 0-16h-84.7l93.7-93.66a24 24 0 0 0 0-33.94M213.67 103L160 156.69L107.31 104L161 50.34a8 8 0 0 1 11.32 0l41.38 41.38a8 8 0 0 1 0 11.31Z"/></svg><span class="tool-btn-label">Erase</span><kbd class="tool-btn-key">E</kbd></button>
-      <button class="tool-btn" data-tool="draw" title="Draw walls (L)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="m227.32 73.37l-44.69-44.68a16 16 0 0 0-22.63 0L36.69 152A15.86 15.86 0 0 0 32 163.31V208a16 16 0 0 0 16 16h168a8 8 0 0 0 0-16H115.32l112-112a16 16 0 0 0 0-22.63M192 108.69L147.32 64l24-24L216 84.69Z"/></svg><span class="tool-btn-label">Draw</span><kbd class="tool-btn-key">L</kbd></button>
-      <button class="tool-btn" data-tool="reflector" title="Add reflector (K)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M221.87 83.16A104.1 104.1 0 1 1 195.67 49l22.67-22.68a8 8 0 0 1 11.32 11.32L167.6 99.71l-37.71 37.71l-23.95 23.95a40 40 0 0 0 62-35.67a8 8 0 1 1 16-.9a56 56 0 0 1-95.5 42.79a56 56 0 0 1 73.13-84.43l22.73-22.77a87.88 87.88 0 1 0 23.13 29.67a8 8 0 0 1 14.44-6.9"/></svg><span class="tool-btn-label">Reflector</span><kbd class="tool-btn-key">K</kbd></button>
-      <button class="tool-btn" data-tool="boxerase" title="Erase a box (B)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M208 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16M104 200H72a16 16 0 0 1-16-16v-32a8 8 0 0 1 16 0v32h32a8 8 0 0 1 0 16m0-128H72v32a8 8 0 0 1-16 0V72a16 16 0 0 1 16-16h32a8 8 0 0 1 0 16m96 112a16 16 0 0 1-16 16h-32a8 8 0 0 1 0-16h32v-32a8 8 0 0 1 16 0Zm0-80a8 8 0 0 1-16 0V72h-32a8 8 0 0 1 0-16h32a16 16 0 0 1 16 16Z"/></svg><span class="tool-btn-label">Box erase</span><kbd class="tool-btn-key">B</kbd></button>
-      <button class="tool-btn" data-tool="boxsplit" title="Split a selection into a new layer (U)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M120 44v168a4 4 0 0 1-4 4H56a16 16 0 0 1-16-16V56a16 16 0 0 1 16-16h60a4 4 0 0 1 4 4m80-4h-60a4 4 0 0 0-4 4v168a4 4 0 0 0 4 4h60a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16"/></svg><span class="tool-btn-label">Split</span><kbd class="tool-btn-key">U</kbd></button>
-    </div>
-  </div>
-  <div class="sep"></div>
-  <div class="tgroup tg-survey">
-    <div class="tgroup-label">Survey</div>
-    <div class="tgroup-row">
-      <button class="tool-btn" data-tool="measure" title="Measure distance (M)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M235.32 96L96 235.31a16 16 0 0 1-22.63 0l-52.69-52.68a16 16 0 0 1 0-22.63l29.17-29.17a4 4 0 0 1 5.66 0l34.83 34.83a8 8 0 0 0 11.71-.43a8.18 8.18 0 0 0-.6-11.09l-34.63-34.63a4 4 0 0 1 0-5.65l15-15a4 4 0 0 1 5.66 0l34.83 34.83a8 8 0 0 0 11.71-.43a8.18 8.18 0 0 0-.6-11.09L98.83 87.51a4 4 0 0 1 0-5.65l15-15a4 4 0 0 1 5.65 0l34.83 34.83a8 8 0 0 0 11.72-.43a8.18 8.18 0 0 0-.61-11.09l-34.59-34.66a4 4 0 0 1 0-5.65L160 20.69a16 16 0 0 1 22.63 0l52.69 52.68a16 16 0 0 1 0 22.63"/></svg><span class="tool-btn-label">Ruler</span><kbd class="tool-btn-key">M</kbd></button>
-      <button class="tool-btn" data-tool="nav" title="Nav points. Shift-drag to add a path (N)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M128 16a88.1 88.1 0 0 0-88 88c0 75.3 80 132.17 83.41 134.55a8 8 0 0 0 9.18 0C136 236.17 216 179.3 216 104a88.1 88.1 0 0 0-88-88m0 56a32 32 0 1 1-32 32a32 32 0 0 1 32-32"/></svg><span class="tool-btn-label">Nav points</span><kbd class="tool-btn-key">N</kbd></button>
-      <button class="tool-btn" data-tool="path" title="Connect nav points (J)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M228 200a28 28 0 0 1-54.83 8H72a48 48 0 0 1 0-96h96a24 24 0 0 0 0-48H72a8 8 0 0 1 0-16h96a40 40 0 0 1 0 80H72a32 32 0 0 0 0 64h101.17a28 28 0 0 1 54.83 8"/></svg><span class="tool-btn-label">Path</span><kbd class="tool-btn-key">J</kbd></button>
-      <button class="tool-btn" data-tool="area" title="Reflector and shielded areas (A)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M227.81 52.19a28 28 0 0 0-39.6 0a28 28 0 0 0-4 5L148 47.33a28 28 0 0 0-47.8-19.14A28 28 0 0 0 94.7 60L54.58 96.1a28 28 0 0 0-34.39 4.1a28 28 0 0 0 36.7 42.12l76.75 56.28a28 28 0 1 0 46.17-10.39a28 28 0 0 0-3.33-2.84L206.63 100h1.38a28 28 0 0 0 19.8-47.79Zm-66.42 127.86a28 28 0 0 0-18.29 5.64l-76.74-56.28A28.15 28.15 0 0 0 65.29 108l40.12-36.11a28 28 0 0 0 38.37-9.12L180 72.66a27.88 27.88 0 0 0 8.17 19.13a28.6 28.6 0 0 0 3.32 2.85Z"/></svg><span class="tool-btn-label">Area</span><kbd class="tool-btn-key">A</kbd></button>
-    </div>
-  </div>
-  <div class="sep"></div>
-  <div class="tgroup tg-relations">
-    <div class="tgroup-label">Relations</div>
-    <div class="tgroup-row">
-      <button class="tool-btn" data-tool="dist" title="Pin a distance (D)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="m237.66 133.66l-32 32A8 8 0 0 1 192 160v-24H64v24a8 8 0 0 1-13.66 5.66l-32-32a8 8 0 0 1 0-11.32l32-32A8 8 0 0 1 64 96v24h128V96a8 8 0 0 1 13.66-5.66l32 32a8 8 0 0 1 0 11.32"/></svg><span class="tool-btn-label">Dimension</span><kbd class="tool-btn-key">D</kbd></button>
-      <button class="tool-btn" data-tool="constraints" title="Horizontal, vertical, coincident (C)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M208 32H48a16 16 0 0 0-16 16v160a16 16 0 0 0 16 16h160a16 16 0 0 0 16-16V48a16 16 0 0 0-16-16m-92.3 160.49a43.31 43.31 0 0 1-55-66.43l25.37-25.37a43.35 43.35 0 0 1 61.25 0a42.9 42.9 0 0 1 9.95 15.43a8 8 0 1 1-15 5.6a27.33 27.33 0 0 0-44.9-9.72L72 137.37a27.32 27.32 0 0 0 34.68 41.91a8 8 0 1 1 9 13.21Zm79.61-62.55l-25.37 25.37A43 43 0 0 1 139.32 168a43.35 43.35 0 0 1-40.53-28.12a8 8 0 1 1 15-5.6A27.35 27.35 0 0 0 139.28 152a27.14 27.14 0 0 0 19.32-8l25.4-25.37a27.32 27.32 0 0 0-34.68-41.91a8 8 0 1 1-9-13.21a43.32 43.32 0 0 1 55 66.43Z"/></svg><span class="tool-btn-label">Constrain</span><kbd class="tool-btn-key">C</kbd></button>
-      <button class="tool-btn" data-tool="pattern" title="Patterns (P)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 56v60a4 4 0 0 1-4 4h-76V44a4 4 0 0 1 4-4h60a16 16 0 0 1 16 16M116 40H56a16 16 0 0 0-16 16v60a4 4 0 0 0 4 4h76V44a4 4 0 0 0-4-4m96 96h-76v76a4 4 0 0 0 4 4h60a16 16 0 0 0 16-16v-60a4 4 0 0 0-4-4m-172 4v60a16 16 0 0 0 16 16h60a4 4 0 0 0 4-4v-76H44a4 4 0 0 0-4 4"/></svg><span class="tool-btn-label">Pattern</span><kbd class="tool-btn-key">P</kbd></button>
-    </div>
-  </div>
-  <div class="sep"></div>
-  <div class="tgroup tg-annotate">
-    <div class="tgroup-label">Annotate</div>
-    <div class="tgroup-row">
-      <button class="tool-btn" data-tool="annotate" title="Notes, areas and arrows for print (Y)"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 48H40a16 16 0 0 0-16 16v160a15.84 15.84 0 0 0 9.25 14.5A16.05 16.05 0 0 0 40 240a15.9 15.9 0 0 0 10.25-3.78l.09-.07L83 208h133a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16m-56 104H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16m0-32H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16"/></svg><span class="tool-btn-label">Annotate</span><kbd class="tool-btn-key">Y</kbd></button>
-    </div>
+    <button class="io-btn" id="btnExportPng" title="Export PNG"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M216 40H40a16 16 0 0 0-16 16v144a16 16 0 0 0 16 16h176a16 16 0 0 0 16-16V56a16 16 0 0 0-16-16m-60 48a12 12 0 1 1-12 12a12 12 0 0 1 12-12m60 112H40v-39.31l46.34-46.35a8 8 0 0 1 11.32 0L165 181.66a8 8 0 0 0 11.32-11.32l-17.66-17.65L173 138.34a8 8 0 0 1 11.31 0L216 170.07z"/></svg><span class="tool-btn-label">PNG</span></button>
+    <button class="io-btn" id="btnPrint" title="Print"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M240 96v80a8 8 0 0 1-8 8h-32v32a8 8 0 0 1-8 8H64a8 8 0 0 1-8-8v-32H24a8 8 0 0 1-8-8V96c0-13.23 11.36-24 25.33-24H56V40a8 8 0 0 1 8-8h128a8 8 0 0 1 8 8v32h14.67C228.64 72 240 82.77 240 96M72 72h112V48H72Zm112 88H72v48h112Zm16-44a12 12 0 1 0-12 12a12 12 0 0 0 12-12"/></svg><span class="tool-btn-label">Print</span></button>
+    <button class="io-btn" id="btnTheme" title="Dark / light"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M128 24a104 104 0 1 0 104 104A104.11 104.11 0 0 0 128 24M40 128a88.1 88.1 0 0 1 88-88v176a88.1 88.1 0 0 1-88-88"/></svg><span class="tool-btn-label">Theme</span></button>
+    <button class="io-btn" id="btnFeaturesToggle" title="Additional features"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M176 56H80a72 72 0 0 0 0 144h96a72 72 0 0 0 0-144m0 112a40 40 0 1 1 40-40a40 40 0 0 1-40 40"/></svg><span class="tool-btn-label">Features</span></button>
+    <button class="io-btn" id="btnShortcutsToggle" title="Keyboard shortcuts"><svg viewBox="0 0 256 256" xmlns="http://www.w3.org/2000/svg"><path fill="currentColor" d="M224 48H32a16 16 0 0 0-16 16v128a16 16 0 0 0 16 16h192a16 16 0 0 0 16-16V64a16 16 0 0 0-16-16M64 168H48a8 8 0 0 1 0-16h16a8 8 0 0 1 0 16m96 0H96a8 8 0 0 1 0-16h64a8 8 0 0 1 0 16m48 0h-16a8 8 0 0 1 0-16h16a8 8 0 0 1 0 16m0-32H48a8 8 0 0 1 0-16h160a8 8 0 0 1 0 16m0-32H48a8 8 0 0 1 0-16h160a8 8 0 0 1 0 16"/></svg><span class="tool-btn-label">Shortcuts</span></button>
   </div>
   <input type="file" id="fileInputLayers" accept=".smap,.json,application/json" multiple hidden>
   <input type="file" id="fileInputProject" accept=".json,application/json" hidden>
   <input type="file" id="fileInputSceneRobots" accept=".scene,.json,application/json" hidden>
+  <button type="button" class="top-handle" id="btnPanelTop" title="Hide toolbar" aria-expanded="true">˄</button>
 </header>
+<button type="button" class="top-restore" id="btnTopRestore" title="Show toolbar">˅</button>
 
 <div class="layout">
   <aside class="panel-left">
@@ -18082,6 +18137,21 @@ requestDraw();
   }
   setup('btnPanelLayers', 'layers-collapsed', 'panel-layers');
   setup('btnPanelTools', 'tools-collapsed', 'panel-tools');
+  // the top row: hidden by its own handle, brought back by the small tab at the top edge
+  (function(){
+    var hide = document.getElementById('btnPanelTop'), show = document.getElementById('btnTopRestore');
+    if(!hide || !show) return;
+    var saved = null;
+    try{ saved = localStorage.getItem('smapEditorCollapsed:panel-top'); }catch(e){}
+    function set(on){
+      document.body.classList.toggle('top-collapsed', on);
+      hide.setAttribute('aria-expanded', String(!on));
+      try{ localStorage.setItem('smapEditorCollapsed:panel-top', on ? '1' : '0'); }catch(e){}
+    }
+    if(saved === '1') document.body.classList.add('top-collapsed');
+    hide.addEventListener('click', function(){ set(true); });
+    show.addEventListener('click', function(){ set(false); });
+  }());
 }());
 /* New look, display only: optional 3D toolbar keys (Features > 3D toolbar keys, off by default, remembered in
    localStorage as smapEditorKeys3d). Plain 2D canvas, no library: the view never moves (straight on, tilted
