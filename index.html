@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SMAP Studio</title>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
-<style>
+<style id="styleNew">
   :root{
     --bg:#e8f4ff;
     --panel:#ffffff;
@@ -742,8 +742,503 @@
   body.top-collapsed .no-layer-banner, body.top-collapsed .restore-banner:not([style*="bottom"]){margin-top:16px;}
   @media print{ .top-restore{display:none !important;} }
 </style>
+<style id="styleClassic">
+  :root{
+    --bg:#f4f5f7;
+    --panel:#ffffff;
+    --panel-2:#eef0f2;
+    --ink:#1c2126;
+    --ink-dim:#6b7280;
+    --line:#d7dade;
+    --accent:#1f6feb;
+    --accent-ink:#ffffff;
+    --danger:#c94a3a;
+    --danger-ink:#ffffff;
+    --canvas-bg:#f7f8fa;
+    --canvas-grid:#dfe2e5;
+    --focus:0 0 0 2px var(--accent);
+    --overlay-bg:rgba(255,255,255,0.92);
+    --overlay-ink:#1c2126;
+    --overlay-panel:#ffffff;
+    --overlay-border:#d7dade;
+    --overlay-hover:#f4f5f7;
+    --overlay-dim:#6b7280;
+    --overlay-divider:#e2e5e8;
+    color-scheme: light;
+  }
+  [data-theme="dark"]{
+    --bg:#15181a;
+    --panel:#1c2022;
+    --panel-2:#262b2d;
+    --ink:#e9ece9;
+    --ink-dim:#98a29c;
+    --line:#33393b;
+    --accent:#4c8dff;
+    --accent-ink:#0b1220;
+    --danger:#e0685a;
+    --danger-ink:#2a0a06;
+    --overlay-bg:rgba(15,18,20,0.82);
+    --overlay-ink:#e9ece9;
+    --overlay-panel:#1c2022;
+    --overlay-border:#33393b;
+    --overlay-hover:#262b2d;
+    --overlay-dim:#98a29c;
+    --overlay-divider:#33393b;
+    color-scheme: dark;
+  }
+  *{box-sizing:border-box;}
+  [hidden]{display:none !important;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:'IBM Plex Sans',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    display:flex;
+    flex-direction:column;
+    overflow:hidden;
+  }
+  .mono{font-family:'IBM Plex Mono',ui-monospace,"SF Mono","Cascadia Code",Consolas,monospace; font-variant-numeric:tabular-nums;}
+  button{font-family:inherit;}
+  input{font-family:inherit;}
+
+  /* ---------- header ---------- */
+  header{
+    flex:0 0 auto;
+    min-height:68px;
+    display:flex;
+    align-items:flex-start;
+    gap:8px;
+    padding:10px 14px;
+    background:var(--panel);
+    border-bottom:1px solid var(--line);
+    flex-wrap:wrap;
+    row-gap:10px;
+  }
+  .btn{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    font-size:13px;
+    font-weight:500;
+    padding:10px 14px;
+    border-radius:7px;
+    border:1px solid var(--line);
+    background:var(--panel);
+    color:var(--ink);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  .btn:hover{border-color:var(--accent);}
+  .btn:focus-visible{outline:none; box-shadow:var(--focus);}
+  .btn:active{background:var(--panel-2);}
+  .btn.primary{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+  .btn.danger{border-color:var(--danger); color:var(--danger);}
+  .btn.danger:hover{background:var(--danger); color:var(--danger-ink);}
+  .btn[disabled]{opacity:0.4; cursor:not-allowed;}
+  .sep{width:1px; align-self:stretch; background:var(--line); margin:0 2px;}
+  .check-inline{
+    display:inline-flex; align-items:center; gap:6px;
+    font-size:12.5px; color:var(--ink-dim); white-space:nowrap;
+  }
+  .check-inline input{accent-color:var(--accent); width:14px; height:14px; cursor:pointer;}
+
+  /* ---------- layout ---------- */
+  .layout{flex:1 1 auto; display:flex; min-height:0;}
+  @media (max-width:860px){ .layout{flex-direction:column;} }
+
+  .main-col{flex:1 1 auto; display:flex; flex-direction:column; min-width:0; min-height:0;}
+
+  .brand-row{flex:0 0 auto; height:68px; box-sizing:border-box; display:flex; align-items:center; gap:8px; padding:0 14px; border-bottom:1px solid var(--line);}
+  .brand-row h1{font-size:15px; font-weight:700; letter-spacing:-0.01em; margin:0;}
+
+  aside{
+    flex:0 0 288px;
+    background:var(--panel);
+    border-right:1px solid var(--line);
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+  }
+  @media (max-width:860px){
+    aside{flex:0 0 auto; width:100%; max-height:46vh; border-right:none; border-bottom:1px solid var(--line);}
+  }
+  .section{padding:12px 14px; border-bottom:1px solid var(--line);}
+  .section-title{
+    font-size:11px; font-weight:600; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--ink-dim); margin:0 0 10px; padding-bottom:6px; border-bottom:2px solid var(--panel-2);
+    display:flex; align-items:center; justify-content:space-between;
+    cursor:pointer; user-select:none;
+  }
+  .section-title .chev{font-size:10px; opacity:0.55; transition:transform 0.15s; flex:0 0 auto;}
+  .section.collapsed{padding-bottom:12px;}
+  .section.collapsed > .section-title{margin-bottom:0;}
+  .section.collapsed > .section-title .chev{transform:rotate(-90deg);}
+  .section.collapsed > *:not(.section-title){display:none !important;}
+
+  /* ---------- layers list ---------- */
+  #layersList{display:flex; flex-direction:column; gap:3px; max-height:60vh; overflow-y:auto;}
+  .layer-row{
+    display:flex; flex-direction:column; gap:3px;
+    padding:6px 7px; border-radius:6px; cursor:pointer;
+    border:1px solid transparent;
+  }
+  .layer-line{display:flex; align-items:center; gap:7px;}
+  .layer-strip{display:flex; align-items:center; gap:2px; margin-left:18px;}
+  .layer-mini-btn.on{background:var(--line); color:var(--ink);}
+  .layer-detail{margin-top:6px; padding-top:9px; border-top:1px dashed var(--line); cursor:default;}
+  .layer-detail .stat-line{gap:10px;}
+  .layer-detail .stat-line b{text-align:right; overflow-wrap:anywhere;}
+  .layer-row:hover{background:var(--panel-2);}
+  .layer-row.active{background:var(--panel-2); border-color:var(--accent);}
+  .layer-row input[type="checkbox"]{accent-color:var(--accent); width:14px; height:14px; cursor:pointer; flex:0 0 auto;}
+  .layer-swatch{width:10px; height:10px; border-radius:50%; flex:0 0 auto; box-shadow:0 0 0 1px rgba(0,0,0,0.2);}
+  .layer-color-input{
+    -webkit-appearance:none; appearance:none;
+    width:15px; height:15px; flex:0 0 auto;
+    padding:0; border:none; border-radius:50%;
+    cursor:pointer; background:none;
+    box-shadow:0 0 0 1px rgba(0,0,0,0.25);
+  }
+  .layer-color-input::-webkit-color-swatch-wrapper{padding:0; border-radius:50%;}
+  .layer-color-input::-webkit-color-swatch{border:none; border-radius:50%;}
+  .layer-color-input::-moz-color-swatch{border:none; border-radius:50%;}
+  .layer-name{flex:1; font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .layer-name input{width:100%; font-size:13px; border:1px solid var(--accent); border-radius:3px; padding:1px 4px; background:var(--bg); color:var(--ink);}
+  .layer-mini-btn{
+    border:none; background:none; color:var(--ink-dim); cursor:pointer; font-size:12px;
+    padding:2px 3px; border-radius:3px; line-height:1;
+  }
+  .layer-mini-btn:hover{background:var(--line); color:var(--ink);}
+  .empty-hint{font-size:12.5px; color:var(--ink-dim); padding:6px 2px; line-height:1.5;}
+
+  /* ---------- transform / detail panel ---------- */
+  .field-row{display:flex; align-items:center; gap:8px; margin-bottom:8px;}
+  .field-row label{font-size:12px; color:var(--ink-dim); width:64px; flex:0 0 auto;}
+  .field-row input[type="number"]{
+    flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line);
+    background:var(--bg); color:var(--ink); font-size:13px;
+  }
+  .field-row input[type="number"]:focus-visible{outline:none; box-shadow:var(--focus);}
+  .field-row input[type="number"]:disabled{opacity:0.4; cursor:not-allowed;}
+  /* Same grayed-out look as :disabled, but for the linear pattern's
+     "computed" dx/dy/angle field -- readonly rather than disabled so a
+     click on it still bubbles (disabled form controls swallow clicks
+     entirely) and can be caught to reassign which field is computed. */
+  .field-row input[type="number"].solve-computed{opacity:0.4; cursor:pointer;}
+  .field-row input[type="checkbox"]{accent-color:var(--accent); width:14px; height:14px; cursor:pointer; flex:0 0 auto;}
+  .new-point-fields .field-row label{width:122px;}
+  .fields-disabled{opacity:0.4; pointer-events:none;}
+  .stat-line{font-size:12px; color:var(--ink-dim); display:flex; justify-content:space-between; margin-bottom:4px;}
+  .stat-line b{color:var(--ink); font-weight:500;}
+  .field-card{background:var(--bg); border:1px solid var(--panel-2); border-radius:8px; padding:10px; margin-bottom:10px;}
+
+  /* ---------- tools ---------- */
+  .tgroup{display:flex; flex-direction:column; align-items:center; gap:4px;}
+  .tgroup-label{
+    font-size:9.5px; font-weight:700; text-transform:uppercase; letter-spacing:0.06em;
+    color:var(--ink-dim); height:11px; line-height:11px; white-space:nowrap;
+  }
+  .tgroup-row{display:flex; gap:3px;}
+  .tool-btn{
+    width:auto; min-width:46px; flex:0 0 auto; border-radius:9px; border:1.5px solid transparent;
+    background:transparent; color:var(--ink); cursor:pointer;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px;
+    padding:6px 5px 5px;
+  }
+  .tool-btn svg{width:23px; height:23px;}
+  .tool-btn-label{font-size:8.5px; font-weight:600; line-height:1; white-space:nowrap; color:inherit; opacity:0.9;}
+  .tool-btn:hover{filter:brightness(1.12);}
+  .tool-btn[data-tool="pan"], .tool-btn[data-tool="move"], .tool-btn[data-tool="rotate"], .tool-btn[data-tool="align"]{background:#2563eb1a; border-color:#2563eb40; color:#2563eb;}
+  .tool-btn[data-tool="pan"].active, .tool-btn[data-tool="move"].active, .tool-btn[data-tool="rotate"].active, .tool-btn[data-tool="align"].active{background:#2563eb33; border-color:#2563eb;}
+  .tool-btn[data-tool="erase"]{background:#dc26261a; border-color:#dc262640; color:#dc2626;}
+  .tool-btn[data-tool="erase"].active{background:#dc262633; border-color:#dc2626;}
+  .tool-btn[data-tool="draw"], .tool-btn[data-tool="reflector"], .tool-btn[data-tool="boxerase"], .tool-btn[data-tool="boxsplit"]{background:#0596691a; border-color:#05966940; color:#059669;}
+  .tool-btn[data-tool="draw"].active, .tool-btn[data-tool="reflector"].active, .tool-btn[data-tool="boxerase"].active, .tool-btn[data-tool="boxsplit"].active{background:#05966933; border-color:#059669;}
+  .tool-btn[data-tool="measure"], .tool-btn[data-tool="nav"], .tool-btn[data-tool="path"], .tool-btn[data-tool="area"]{background:#d977061a; border-color:#d9770640; color:#d97706;}
+  .tool-btn[data-tool="measure"].active, .tool-btn[data-tool="nav"].active, .tool-btn[data-tool="path"].active, .tool-btn[data-tool="area"].active{background:#d9770633; border-color:#d97706;}
+  .tool-btn[data-tool="dist"], .tool-btn[data-tool="constraints"], .tool-btn[data-tool="pattern"]{background:#7c3aed1a; border-color:#7c3aed40; color:#7c3aed;}
+  .tool-btn[data-tool="dist"].active, .tool-btn[data-tool="constraints"].active, .tool-btn[data-tool="pattern"].active{background:#7c3aed33; border-color:#7c3aed;}
+  .tool-btn[data-tool="select"]{background:#33415519; border-color:#33415545; color:#334155;}
+  .tool-btn[data-tool="select"].active{background:#33415533; border-color:#334155;}
+  .tool-btn[data-tool="annotate"]{background:#ffb0001a; border-color:#ffb00040; color:#c98400;}
+  .tool-btn[data-tool="annotate"].active{background:#ffb00033; border-color:#ffb000;}
+
+  .io-btn{
+    width:auto; min-width:44px; flex:0 0 auto; border-radius:9px; border:1px solid var(--line);
+    background:var(--panel); color:var(--ink); cursor:pointer; font-size:16px;
+    display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:3px;
+    padding:6px 6px 5px;
+  }
+  .io-btn svg{width:19px; height:19px;}
+  .io-btn:hover{border-color:var(--accent); color:var(--accent);}
+  .io-btn:disabled{opacity:0.4; cursor:default; pointer-events:none;}
+  .tgroup-io{margin-left:auto;}
+  .scene-menu-wrap{position:relative; display:flex;}
+  .scene-menu{
+    position:absolute; top:calc(100% + 6px); right:0; z-index:30; width:250px;
+    background:var(--panel); border:1px solid var(--line); border-radius:9px; overflow:hidden;
+    box-shadow:0 6px 20px rgba(0,0,0,0.25); display:flex; flex-direction:column;
+  }
+  .scene-menu[hidden]{display:none;}
+  .scene-menu button{
+    text-align:left; padding:9px 12px; border:0; border-top:1px solid var(--line);
+    background:transparent; color:var(--ink); font-size:13px; cursor:pointer;
+  }
+  .scene-menu button:first-child{border-top:0;}
+  .scene-menu button:hover:not(:disabled){background:var(--panel-2); color:var(--accent);}
+  .scene-menu button:disabled{opacity:0.45; cursor:default;}
+  .scene-menu small{display:block; font-size:11.5px; color:var(--ink-dim); margin-top:2px;}
+  .tool-options{font-size:12px; color:var(--ink-dim); display:flex; flex-direction:column; gap:8px;}
+  .tool-options .row{display:flex; align-items:center; gap:8px;}
+  .tool-options input[type="range"]{flex:1; accent-color:var(--accent);}
+  .tool-options input[type="number"]{width:64px; padding:4px 6px; border-radius:5px; border:1px solid var(--line); background:var(--bg); color:var(--ink);}
+  .tool-hint{font-size:11.5px; color:var(--ink-dim); background:var(--panel-2); padding:7px 8px; border-radius:6px; line-height:1.5; margin-top:8px;}
+
+  .show-list{display:flex; flex-direction:column; gap:1px;}
+  .show-row{
+    position:relative; display:flex; align-items:center; gap:9px;
+    padding:5px 6px; border-radius:6px; cursor:pointer; font-size:12.5px; color:var(--ink-dim);
+  }
+  .show-row:hover{background:var(--panel-2);}
+  .show-row input{position:absolute; opacity:0; width:1px; height:1px; margin:0;}
+  .show-swatch{
+    width:22px; height:22px; flex:0 0 auto; border-radius:6px; border:1.5px solid var(--line);
+    background:var(--bg); color:var(--ink-dim); display:flex; align-items:center; justify-content:center;
+  }
+  .show-swatch svg{width:13px; height:13px; pointer-events:none;}
+  .show-row-label{overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .show-row:has(input:checked) .show-swatch{background:var(--sw, var(--accent)); border-color:var(--sw, var(--accent)); color:#ffffff;}
+  .show-row:has(input:checked) .show-row-label{color:var(--ink); font-weight:500;}
+  .feature-row{display:flex; align-items:flex-start; gap:10px; padding:8px 6px; border-radius:6px; cursor:pointer;}
+  .feature-row:hover{background:var(--panel-2);}
+  .feature-row input{margin-top:3px; flex:0 0 auto; accent-color:var(--accent);}
+  .feature-row-title{font-size:13px; font-weight:500; color:var(--ink);}
+  .feature-row-desc{font-size:11.5px; color:var(--ink-dim); margin-top:2px; line-height:1.4;}
+  .label-sub{font-size:11px; font-weight:600; color:var(--ink-dim); text-transform:uppercase; letter-spacing:0.06em; margin:4px 0 2px;}
+  .shape-toggle{display:flex; flex-wrap:wrap; gap:6px; flex:1;}
+  .shape-btn{
+    flex:1 1 auto; min-width:64px; font-size:11.5px; padding:5px 6px; border-radius:5px; border:1px solid var(--line);
+    background:var(--bg); color:var(--ink); cursor:pointer; text-align:center; white-space:nowrap;
+  }
+  .shape-btn.active{background:var(--accent); border-color:var(--accent); color:var(--accent-ink);}
+
+  .dim-label{width:20px; text-align:center; flex:0 0 auto; color:var(--ink-dim); font-size:13px;}
+
+  kbd{
+    font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10.5px; background:var(--panel-2);
+    border:1px solid var(--line); border-bottom-width:2px; border-radius:3px; padding:0 4px;
+  }
+  button.kbd-btn{
+    font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:10.5px; background:var(--panel-2);
+    border:1px solid var(--line); border-bottom-width:2px; border-radius:3px; padding:2px 8px;
+    color:var(--ink); cursor:pointer; min-width:38px;
+  }
+  button.kbd-btn:hover{border-color:var(--accent);}
+  button.kbd-btn.listening{border-color:var(--accent); color:var(--accent); background:transparent;}
+  .shortcut-row{display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:5px; font-size:12px;}
+  .shortcut-row span{color:var(--ink-dim);}
+
+  /* ---------- main / canvas ---------- */
+  main{flex:1 1 auto; position:relative; min-width:0; min-height:240px; background:var(--canvas-bg);}
+  canvas{display:block; width:100%; height:100%; touch-action:none; cursor:crosshair;}
+  canvas.tool-pan{cursor:grab;}
+  canvas.tool-pan.dragging{cursor:grabbing;}
+  canvas.tool-move{cursor:move;}
+  canvas.tool-rotate{cursor:alias;}
+
+  .hud{
+    position:absolute; left:12px; bottom:12px; z-index:4;
+    font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:12px; color:var(--overlay-ink);
+    background:var(--overlay-bg); padding:6px 10px; border-radius:6px; border:1px solid var(--overlay-border);
+    pointer-events:none; backdrop-filter:blur(3px);
+  }
+  .scalebar{
+    position:absolute; right:12px; bottom:12px; z-index:4; display:flex; flex-direction:column;
+    align-items:center; pointer-events:none; color:var(--overlay-ink); font-family:'IBM Plex Mono',ui-monospace,monospace; font-size:11px;
+  }
+  .scalebar .bar{height:4px; background:var(--overlay-ink); border-left:1px solid var(--overlay-ink); border-right:1px solid var(--overlay-ink);}
+  .tool-status{
+    position:absolute; top:10px; left:12px; font-size:12px; color:var(--overlay-ink);
+    background:var(--overlay-bg); padding:5px 10px; border-radius:6px; border:1px solid var(--overlay-border); pointer-events:none;
+  }
+  .show-anchor-btn{
+    position:absolute; top:10px; right:12px; z-index:4;
+    width:40px; height:40px; box-shadow:0 2px 8px rgba(0,0,0,0.12);
+  }
+  .show-anchor-btn svg{width:22px; height:22px;}
+  .show-popover{
+    position:absolute; z-index:6; top:58px; right:12px; width:250px; max-height:calc(100% - 70px);
+    overflow-y:auto; background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:14px; box-shadow:0 12px 32px rgba(0,0,0,0.28);
+  }
+  .no-layer-banner{
+    position:absolute; top:10px; left:50%; transform:translateX(-50%);
+    background:rgba(201,74,58,0.92); color:#fff; font-size:12.5px; padding:6px 12px;
+    border-radius:6px; pointer-events:none;
+  }
+  .shortcuts-popover{
+    position:absolute; z-index:11; right:14px; bottom:14px; width:300px; max-height:calc(100% - 28px);
+    overflow-y:auto; background:var(--panel); border:1px solid var(--line); border-radius:10px;
+    padding:14px; box-shadow:0 12px 32px rgba(0,0,0,0.28);
+  }
+  .shortcuts-popover-head{display:flex; align-items:flex-start; justify-content:space-between; gap:8px;}
+  .footprint-modal-backdrop{
+    position:fixed; inset:0; z-index:40; background:rgba(0,0,0,0.45);
+    display:flex; align-items:center; justify-content:center;
+  }
+  .footprint-modal{
+    background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:18px;
+    max-width:calc(100vw - 32px); max-height:calc(100vh - 32px); overflow:auto;
+    box-shadow:0 20px 60px rgba(0,0,0,0.4);
+  }
+  .footprint-modal-head{display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:4px;}
+  .footprint-modal-body{display:flex; gap:20px; flex-wrap:wrap;}
+  .footprint-drawing{flex:0 0 auto; background:var(--bg); border:1px solid var(--line); border-radius:8px;}
+  .footprint-fields{width:190px; flex:0 0 auto; display:flex; flex-direction:column; gap:2px; padding-top:8px;}
+  .footprint-fields .field-row label{width:108px; flex:0 0 auto;}
+  /* Grid naming square picker -- click a side to pick it, click again to
+     flip the arrow. Mirrors the confirmed demo artifact's own layout. */
+  .rds-naming-square-wrap{padding:36px;}
+  .rds-naming-square{position:relative; width:160px; height:160px; margin-bottom:30px; border:1.5px solid var(--line); border-radius:4px; background:var(--panel-2);}
+  .rds-naming-sidezone{position:absolute; cursor:pointer;}
+  .rds-naming-sidezone.top{top:0; left:14px; right:14px; height:14px;}
+  .rds-naming-sidezone.bottom{bottom:0; left:14px; right:14px; height:14px;}
+  .rds-naming-sidezone.left{left:0; top:14px; bottom:14px; width:14px;}
+  .rds-naming-sidezone.right{right:0; top:14px; bottom:14px; width:14px;}
+  .rds-naming-sidezone:hover{background:var(--accent); opacity:0.25;}
+  .rds-naming-sidebar{position:absolute; background:var(--line);}
+  .rds-naming-sidebar.top{top:0; left:0; right:0; height:4px;}
+  .rds-naming-sidebar.bottom{bottom:0; left:0; right:0; height:4px;}
+  .rds-naming-sidebar.left{left:0; top:0; bottom:0; width:4px;}
+  .rds-naming-sidebar.right{right:0; top:0; bottom:0; width:4px;}
+  .rds-naming-sidebar.active{background:var(--accent);}
+  .rds-naming-rootdot{position:absolute; width:10px; height:10px; border-radius:50%; background:var(--danger); transform:translate(-50%,-50%); box-shadow:0 0 0 3px var(--panel-2);}
+  .rds-naming-arrow{position:absolute; color:var(--accent); font-size:22px; font-weight:700; line-height:1; transform:translate(-50%,-50%);}
+  /* Editable RDS points table -- shared between the per-pattern Naming…
+     modals and the global per-layer table. */
+  .rds-edit-table{width:100%; border-collapse:collapse; font-size:12px; margin-top:6px;}
+  .rds-edit-table th{text-align:left; color:var(--ink-dim); font-weight:600; font-size:10.5px; text-transform:uppercase; letter-spacing:.04em; padding:4px 6px; border-bottom:1px solid var(--line);}
+  .rds-edit-table td{padding:3px 6px; border-bottom:1px solid var(--line); vertical-align:middle;}
+  .rds-edit-table td input{width:100%; background:var(--bg); border:1px solid var(--line); border-radius:5px; color:var(--ink); padding:4px 6px; font-size:12px; font-family:"IBM Plex Mono",ui-monospace,monospace;}
+  .rds-edit-table td input.collision{border-color:var(--danger);}
+  .rds-edit-table td.xy-cell{color:var(--ink-dim); white-space:nowrap; user-select:text; cursor:text;}
+  .rds-xy-toggle{font-size:11px; display:flex; align-items:center; gap:5px; cursor:pointer; color:var(--ink-dim); user-select:none;}
+  .rds-xy-toggle input{margin:0;}
+  .rds-edit-del-btn{background:transparent; border:none; color:var(--ink-dim); cursor:pointer; font-size:13px; padding:2px 6px; border-radius:4px;}
+  .rds-edit-del-btn:hover{color:var(--danger);}
+  .rds-multiname-cell{min-width:160px;}
+  .rds-multiname-row{display:flex; align-items:center; gap:4px; margin-bottom:3px;}
+  .rds-multiname-row input{flex:1; min-width:0;}
+  .rds-multiname-rm-btn{flex:0 0 auto; background:transparent; border:none; color:var(--ink-dim); cursor:pointer; font-size:14px; line-height:1; padding:2px 5px; border-radius:4px;}
+  .rds-multiname-rm-btn:hover{color:var(--danger);}
+  .rds-multiname-add-btn{flex:0 0 auto; background:transparent; border:none; color:var(--ink-dim); cursor:pointer; font-size:15px; line-height:1; padding:2px 5px; border-radius:4px;}
+  .rds-multiname-add-btn:hover{color:var(--accent);}
+  .rds-edit-err{color:var(--danger); font-size:11px; margin-top:6px; min-height:14px;}
+  .rds-table-modal{width:560px;}
+  .rds-table-head-row{display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap; margin-top:4px; margin-bottom:6px;}
+  .rds-table-layer-label{font-size:11.5px; color:var(--ink-dim);}
+  .rds-table-layer-label b{color:var(--ink); font-family:"IBM Plex Mono",ui-monospace,monospace; font-weight:600;}
+  .rds-table-actions{display:flex; gap:6px; flex-wrap:wrap;}
+  .rds-table-scroll{max-height:50vh; overflow-y:auto;}
+  /* Grid naming's Prefix/Separator/padding/start fields are short enough to
+     pair up two-to-a-row instead of each taking a full line. */
+  .rds-grid-field-pair{display:flex; gap:10px; margin-bottom:8px;}
+  .rds-grid-field-pair .field-row{flex:1; margin-bottom:0; min-width:0;}
+  .rds-grid-field-pair .field-row label{width:auto; flex:0 0 auto;}
+  /* Unlike number inputs (flex:1 min-width:0 above), a plain text input has
+     no such rule and keeps its ~20ch intrinsic width as a flex-shrink floor
+     -- harmless full-width in the old single-column layout, but enough to
+     blow out a paired row here. */
+  .rds-grid-field-pair .field-row input{flex:1; min-width:0;}
+  /* .shape-toggle's flex:1 is meant for horizontal rows elsewhere -- as a
+     direct child of this column (flex-direction:column) it instead grows
+     vertically to fill whatever leftover height the taller square-picker
+     and points columns leave, ballooning Block/Skip into giant tiles. */
+  .rds-grid-fields-col .shape-toggle{flex:0 0 auto;}
+  .restore-banner{
+    position:absolute; top:10px; left:50%; transform:translateX(-50%);
+    background:var(--accent); color:var(--accent-ink); font-size:12.5px; padding:8px 12px;
+    border-radius:8px; display:flex; align-items:center; gap:10px; z-index:8; box-shadow:0 4px 14px rgba(0,0,0,0.3);
+  }
+  .restore-banner button{
+    font-size:11.5px; padding:4px 9px; border-radius:5px; border:1px solid rgba(255,255,255,0.5);
+    background:rgba(255,255,255,0.15); color:inherit; cursor:pointer;
+  }
+  .dim-inline-input{
+    position:absolute; z-index:9; width:88px; text-align:center; font-size:13px;
+    padding:4px 6px; border-radius:5px; border:1.5px solid var(--accent); background:var(--overlay-panel); color:var(--overlay-ink);
+    transform:translate(-50%,-50%); box-shadow:0 2px 10px rgba(0,0,0,0.25);
+  }
+  .dim-inline-input:focus{outline:none; box-shadow:0 0 0 3px rgba(31,111,235,0.3);}
+  .dim-diagram-wrap{margin:8px 0;}
+  .dim-inline-hint{
+    position:absolute; z-index:9; font-size:10.5px; color:var(--overlay-ink);
+    background:var(--overlay-bg); padding:3px 7px; border-radius:5px; pointer-events:none; white-space:nowrap;
+    border:1px solid var(--overlay-border);
+    transform:translate(-50%,0);
+  }
+  .rel-toolbar{
+    position:absolute; z-index:9; display:flex; gap:4px; padding:4px;
+    background:var(--overlay-panel); border:1px solid var(--accent); border-radius:6px;
+    transform:translate(-50%,-130%); box-shadow:0 2px 10px rgba(0,0,0,0.2);
+  }
+  .rel-toolbar button{
+    width:26px; height:26px; font-size:14px; font-weight:700; line-height:1; border-radius:4px;
+    border:1px solid var(--overlay-border); background:var(--overlay-hover); color:var(--overlay-ink); cursor:pointer;
+  }
+  .rel-toolbar button:hover{ border-color:var(--accent); }
+  .rel-menu{
+    position:absolute; z-index:10; min-width:160px; padding:4px;
+    background:var(--overlay-panel); border:1px solid var(--overlay-border); border-radius:6px; box-shadow:0 4px 16px rgba(0,0,0,0.25);
+    font-size:12px; color:var(--overlay-ink);
+  }
+  .rel-menu .rel-menu-title{ padding:4px 8px; font-size:10.5px; color:var(--overlay-dim); text-transform:uppercase; letter-spacing:0.05em; }
+  .rel-menu-item{
+    display:flex; align-items:center; justify-content:space-between; gap:8px;
+    padding:6px 8px; border-radius:4px; cursor:pointer;
+  }
+  .rel-menu-item:hover{ background:var(--overlay-hover); }
+  .rel-menu-item .rel-del{ color:var(--danger); font-weight:700; padding:0 4px; }
+  .rel-menu-empty{ padding:6px 8px; color:var(--overlay-dim); }
+  .rel-menu-divider{ height:1px; background:var(--overlay-divider); margin:4px 0; }
+  .isolate-popup{
+    position:absolute; z-index:10; display:flex; align-items:center; gap:8px;
+    padding:6px 8px; background:var(--overlay-panel); border:1px solid var(--overlay-border); border-radius:6px;
+    box-shadow:0 4px 16px rgba(0,0,0,0.25); font-size:11.5px; color:var(--overlay-ink);
+    transform:translate(-50%,-100%); margin-top:-12px; pointer-events:auto;
+  }
+  .isolate-popup button{
+    padding:3px 8px; border-radius:4px; border:1px solid var(--overlay-border); background:var(--overlay-hover);
+    color:var(--overlay-ink); font-size:11px; cursor:pointer;
+  }
+  .isolate-popup button:hover{ border-color:var(--accent); }
+
+  /* ---------- print ---------- */
+  @media print{
+    header, aside, .hud, .scalebar, .tool-status, .no-layer-banner, .restore-banner, .dim-inline-input, .dim-inline-hint, .rel-toolbar, .rel-menu, .isolate-popup, .shortcuts-popover, .show-anchor-btn, .show-popover, .footprint-modal-backdrop{display:none !important;}
+    body, .layout, .main-col, main{position:static; height:auto; overflow:visible;}
+    main{position:fixed; inset:0;}
+    canvas{width:100%; height:100%;}
+  }
+
+/* Classic look: only what main does not have. Everything above is main's style block, unchanged. */
+body.classic .tool-btn-key, body.classic .panel-handle, body.classic .top-handle, body.classic .top-restore,
+body.classic .kb3d-canvas, body.classic aside.panel-right{display:none !important;}
+body.classic .keys-wrap, body.classic .menu-right{display:contents;}
+</style>
+<script>
+/* Classic look (display only): choose the stylesheet before first paint. Stored as smapEditorClassic, '1' or '0'; on by default until switched off. */
+(function(){
+  var on = false;
+  try{ on = localStorage.getItem('smapEditorClassic') !== '0'; }catch(e){}
+  document.getElementById('styleNew').disabled = on;
+  document.getElementById('styleClassic').disabled = !on;
+}());
+</script>
 </head>
 <body>
+<script>try{ if(localStorage.getItem('smapEditorClassic') !== '0') document.body.classList.add('classic'); }catch(e){}</script>
 
 <!-- Icons in the top bar and toolbar: Phosphor Icons (fill), MIT licence, https://phosphoricons.com -->
 <header>
@@ -1410,6 +1905,56 @@
   </aside>
 
   <div class="main-col">
+<script>
+/* Classic look, display only: moves existing nodes between the new layout and main's layout, and remembers where
+   each one was so switching off puts everything back. Event listeners stay attached because nothing is cloned. */
+window.smapClassicLook = (function(){
+  var undo = [], isOn = false;
+  function move(node, parent, before){
+    undo.push({node: node, parent: node.parentNode, next: node.nextSibling});
+    parent.insertBefore(node, before || null);
+  }
+  function make(cls, html){ var d = document.createElement('div'); d.className = cls; if(html) d.innerHTML = html; return d; }
+  function on(){
+    if(isOn) return;
+    var header = document.querySelector('header'), left = document.querySelector('aside.panel-left'),
+        right = document.querySelector('aside.panel-right'), col = document.querySelector('.main-col'),
+        brand = header && header.querySelector('.brand-row'), menu = header && header.querySelector('.menu-right'),
+        tools = right ? Array.prototype.slice.call(right.querySelectorAll(':scope > .section')) : [];
+    if(!header || !left || !right || !col || !brand || !menu || !tools.length) return;
+    isOn = true;
+    move(brand, left, left.firstChild);
+    tools.forEach(function(t){ move(t, left, null); });   // every right-panel section, in order, as on main
+    move(header, col, col.firstChild);
+    var sep = make('sep'), grp = make('tgroup tgroup-io', '<div class="tgroup-label">&nbsp;</div><div class="tgroup-row"></div>');
+    menu.appendChild(sep); menu.appendChild(grp);
+    undo.push({created: [sep, grp]});
+    var row = grp.querySelector('.tgroup-row');
+    Array.prototype.slice.call(menu.children).forEach(function(c){ if(c !== sep && c !== grp) move(c, row, null); });
+  }
+  function off(){
+    if(!isOn) return;
+    isOn = false;
+    while(undo.length){
+      var u = undo.pop();
+      if(u.created){ u.created.forEach(function(n){ if(n.parentNode) n.parentNode.removeChild(n); }); continue; }
+      u.parent.insertBefore(u.node, u.next);
+    }
+  }
+  var api = { set: function(v){
+    if(v) on(); else off();
+    document.body.classList.toggle('classic', isOn);
+    document.getElementById('styleNew').disabled = isOn;
+    document.getElementById('styleClassic').disabled = !isOn;
+    window.dispatchEvent(new Event('resize'));
+    return isOn;
+  } };
+  var want = false;
+  try{ want = localStorage.getItem('smapEditorClassic') !== '0'; }catch(e){}
+  if(want) api.set(true);
+  return api;
+}());
+</script>
   <main>
     <canvas id="canvas"></canvas>
     <div class="tool-status mono" id="toolStatus">Pan tool</div>
@@ -1745,6 +2290,10 @@
       <label class="feature-row">
         <input type="checkbox" id="chkKeys3d">
         <div><div class="feature-row-title">3D toolbar keys</div><div class="feature-row-desc">Raised, keyboard-style toolbar buttons.</div></div>
+      </label>
+      <label class="feature-row">
+        <input type="checkbox" id="chkClassicLook">
+        <div><div class="feature-row-title">Classic look</div><div class="feature-row-desc">The earlier layout: tool options on the left, file buttons at the right of the toolbar.</div></div>
       </label>
     </div>
     <div class="hud mono" id="hud">x: – &nbsp; y: –</div>
@@ -18097,7 +18646,7 @@ requestDraw();
    icons only (the names stay in the tooltips). Touches only these classes
    on the toolbar; no app state. */
 (function(){
-  var bar = document.querySelector('body > header');
+  var bar = document.querySelector('header');
   if(!bar) return;
   function over(){
     if(bar.scrollWidth > bar.clientWidth + 1) return true;
@@ -18161,7 +18710,7 @@ requestDraw();
    icons, names and key tabs work exactly as in the flat toolbar. */
 (function(){
   var KEY = 'smapEditorKeys3d', TILT = 55 * Math.PI / 180, KEY_H = 20, PRESSED_H = 9;
-  var bar = document.querySelector('body > header'), chk = document.getElementById('chkKeys3d');
+  var bar = document.querySelector('header'), chk = document.getElementById('chkKeys3d');
   if(!bar || !chk) return;
   var cv = null, queued = false, hover = null, ct = Math.cos(TILT), st = Math.sin(TILT);
   function shade(hex, k){
@@ -18247,6 +18796,17 @@ requestDraw();
   if(document.fonts && document.fonts.ready) document.fonts.ready.then(schedule);
   bar.addEventListener('pointerover', function(e){ var b = e.target.closest ? e.target.closest('.tool-btn') : null; if(b !== hover){ hover = b; schedule(); } });
   bar.addEventListener('pointerleave', function(){ if(hover){ hover = null; schedule(); } });
+}());
+/* Classic look switch (Features > Appearance). Display only; own storage key smapEditorClassic. */
+(function(){
+  var chk = document.getElementById('chkClassicLook'), api = window.smapClassicLook;
+  if(!chk || !api) return;
+  chk.checked = document.body.classList.contains('classic');
+  chk.addEventListener('change', function(){
+    var v = api.set(chk.checked);
+    chk.checked = v;
+    try{ localStorage.setItem('smapEditorClassic', v ? '1' : '0'); }catch(e){}
+  });
 }());
 </script>
 </body>
