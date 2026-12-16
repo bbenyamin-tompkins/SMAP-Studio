@@ -741,6 +741,32 @@
   body.top-collapsed .top-restore{display:inline-flex;}
   body.top-collapsed .no-layer-banner, body.top-collapsed .restore-banner:not([style*="bottom"]){margin-top:16px;}
   @media print{ .top-restore{display:none !important;} }
+
+  /* path properties pop-up */
+  .pp-modal{width:min(430px,94vw); max-height:min(600px,88vh); display:flex; flex-direction:column; padding:0 !important; overflow:hidden;}
+  .pp-hd{display:flex; align-items:center; gap:8px; padding:9px 12px; border-bottom:1px solid var(--line);}
+  .pp-hd b{flex:1; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pp-x{border:0; background:none; color:var(--ink-dim); font-size:15px; cursor:pointer; padding:2px 4px;}
+  .pp-tools{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; padding:7px 12px; border-bottom:1px solid var(--line);}
+  .pp-seg{display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden;}
+  .pp-seg button{border:0; background:var(--panel); color:var(--ink); padding:3px 8px; font:inherit; font-size:12px; cursor:pointer; white-space:nowrap;}
+  .pp-seg button.on{background:var(--accent); color:var(--accent-ink, #fff);}
+  .pp-seg[hidden]{display:none;}
+  .pp-search{flex:1 1 140px; padding:4px 7px; border:1px solid var(--line); border-radius:5px; background:var(--bg); color:var(--ink); font:inherit; font-size:12.5px;}
+  .pp-chk{display:flex; align-items:center; gap:4px; color:var(--ink-dim); font-size:12.5px; white-space:nowrap; cursor:pointer;}
+  .pp-list{overflow:auto; padding:3px 0; min-height:60px;}
+  .pp-row{display:grid; grid-template-columns:16px minmax(0,1fr) 72px 40px; gap:6px; align-items:center; padding:1px 12px; min-height:25px; font-size:12.5px;}
+  .pp-row:hover{background:var(--panel-2);}
+  .pp-row .pp-n{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pp-row .pp-n small{color:var(--ink-dim); margin-left:5px; font-size:11px;}
+  .pp-row.off .pp-n, .pp-row.off .pp-v{opacity:0.5;}
+  .pp-v{width:100%; height:21px; padding:1px 5px; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--ink); font:inherit; font-size:12px; text-align:right;}
+  .pp-vb{justify-self:end;}
+  .pp-u{color:var(--ink-dim); font-size:11px; white-space:nowrap;}
+  .pp-empty{padding:14px 12px; color:var(--ink-dim); font-size:12.5px;}
+  .pp-ft{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 12px; border-top:1px solid var(--line); color:var(--ink-dim); font-size:12px;}
+  .pp-ft button{border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:5px; padding:3px 9px; font:inherit; font-size:12px; cursor:pointer;}
+  .pp-row input:disabled{cursor:not-allowed;}
 </style>
 <style id="styleClassic">
   :root{
@@ -1222,6 +1248,31 @@
     canvas{width:100%; height:100%;}
   }
 
+  /* path properties pop-up */
+  .pp-modal{width:min(430px,94vw); max-height:min(600px,88vh); display:flex; flex-direction:column; padding:0 !important; overflow:hidden;}
+  .pp-hd{display:flex; align-items:center; gap:8px; padding:9px 12px; border-bottom:1px solid var(--line);}
+  .pp-hd b{flex:1; font-size:13px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pp-x{border:0; background:none; color:var(--ink-dim); font-size:15px; cursor:pointer; padding:2px 4px;}
+  .pp-tools{display:flex; flex-wrap:wrap; gap:6px 10px; align-items:center; padding:7px 12px; border-bottom:1px solid var(--line);}
+  .pp-seg{display:flex; border:1px solid var(--line); border-radius:6px; overflow:hidden;}
+  .pp-seg button{border:0; background:var(--panel); color:var(--ink); padding:3px 8px; font:inherit; font-size:12px; cursor:pointer; white-space:nowrap;}
+  .pp-seg button.on{background:var(--accent); color:var(--accent-ink, #fff);}
+  .pp-seg[hidden]{display:none;}
+  .pp-search{flex:1 1 140px; padding:4px 7px; border:1px solid var(--line); border-radius:5px; background:var(--bg); color:var(--ink); font:inherit; font-size:12.5px;}
+  .pp-chk{display:flex; align-items:center; gap:4px; color:var(--ink-dim); font-size:12.5px; white-space:nowrap; cursor:pointer;}
+  .pp-list{overflow:auto; padding:3px 0; min-height:60px;}
+  .pp-row{display:grid; grid-template-columns:16px minmax(0,1fr) 72px 40px; gap:6px; align-items:center; padding:1px 12px; min-height:25px; font-size:12.5px;}
+  .pp-row:hover{background:var(--panel-2);}
+  .pp-row .pp-n{white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pp-row .pp-n small{color:var(--ink-dim); margin-left:5px; font-size:11px;}
+  .pp-row.off .pp-n, .pp-row.off .pp-v{opacity:0.5;}
+  .pp-v{width:100%; height:21px; padding:1px 5px; border:1px solid var(--line); border-radius:4px; background:var(--bg); color:var(--ink); font:inherit; font-size:12px; text-align:right;}
+  .pp-vb{justify-self:end;}
+  .pp-u{color:var(--ink-dim); font-size:11px; white-space:nowrap;}
+  .pp-empty{padding:14px 12px; color:var(--ink-dim); font-size:12.5px;}
+  .pp-ft{display:flex; justify-content:space-between; align-items:center; gap:8px; padding:6px 12px; border-top:1px solid var(--line); color:var(--ink-dim); font-size:12px;}
+  .pp-ft button{border:1px solid var(--line); background:var(--panel); color:var(--ink); border-radius:5px; padding:3px 9px; font:inherit; font-size:12px; cursor:pointer;}
+  .pp-row input:disabled{cursor:not-allowed;}
 /* Classic look: only what main does not have. Everything above is main's style block, unchanged. */
 body.classic .tool-btn-key, body.classic .panel-handle, body.classic .top-handle, body.classic .top-restore,
 body.classic .kb3d-canvas, body.classic aside.panel-right{display:none !important;}
@@ -1408,6 +1459,7 @@ body.classic .keys-wrap, body.classic .menu-right{display:contents;}
         <button class="btn" id="btnGroupCopy" style="width:100%; margin-top:4px;" hidden>Copy</button>
         <button class="btn" id="btnGroupPaste" style="width:100%; margin-top:4px;" hidden>Paste</button>
         <button class="btn" id="btnGroupNaming" style="width:100%; margin-top:4px;">Naming…</button>
+        <button class="btn" id="btnGroupPathProps" style="width:100%; margin-top:4px;" hidden>Path properties…</button>
         <button class="btn" id="btnGroupLock" style="width:100%; margin-top:4px;" hidden>Lock</button>
         <button class="btn" id="btnGroupUnlock" style="width:100%; margin-top:4px;" hidden>Unlock</button>
         <button class="btn danger" id="btnGroupDelete" style="width:100%; margin-top:4px;" hidden>Delete</button>
@@ -1739,11 +1791,12 @@ body.classic .keys-wrap, body.classic .menu-right{display:contents;}
         </div>
         <div class="field-row"><label for="newPathMovestyle">Movestyle</label>
           <select id="newPathMovestyle" style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--bg); color:var(--ink); font-size:13px;">
-            <option value="0">0 — Fixed path</option>
-            <option value="1">1 — Autonomous navigation</option>
-            <option value="2">2 — Shape navigation</option>
+            <option value="0">0 — Path navigation</option>
+            <option value="1">1 — Free navigation</option>
             <option value="3">3 — Infrared guidance</option>
-            <option value="4">4 — Magnetic-stripe guidance</option>
+            <option value="4">4 — Magnetic strip guidance</option>
+            <option value="5">5 — QR code navigation</option>
+            <option value="6">6 — Rail guided</option>
           </select>
         </div>
       </div>
@@ -1813,11 +1866,12 @@ body.classic .keys-wrap, body.classic .menu-right{display:contents;}
       </div>
       <div class="field-row" style="margin-bottom:0;"><label for="pathFwdMovestyle">Movestyle</label>
         <select id="pathFwdMovestyle" title="Navigation mode for this segment" style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:13px;">
-          <option value="0">0 — Fixed path</option>
-          <option value="1">1 — Autonomous navigation</option>
-          <option value="2">2 — Shape navigation</option>
+          <option value="0">0 — Path navigation</option>
+          <option value="1">1 — Free navigation</option>
           <option value="3">3 — Infrared guidance</option>
-          <option value="4">4 — Magnetic-stripe guidance</option>
+          <option value="4">4 — Magnetic strip guidance</option>
+          <option value="5">5 — QR code navigation</option>
+          <option value="6">6 — Rail guided</option>
         </select>
       </div>
       </div>
@@ -1831,17 +1885,19 @@ body.classic .keys-wrap, body.classic .menu-right{display:contents;}
       </div>
       <div class="field-row" style="margin-bottom:0;"><label for="pathBwdMovestyle">Movestyle</label>
         <select id="pathBwdMovestyle" title="Navigation mode for this segment" style="flex:1; min-width:0; padding:5px 7px; border-radius:5px; border:1px solid var(--line); background:var(--panel); color:var(--ink); font-size:13px;">
-          <option value="0">0 — Fixed path</option>
-          <option value="1">1 — Autonomous navigation</option>
-          <option value="2">2 — Shape navigation</option>
+          <option value="0">0 — Path navigation</option>
+          <option value="1">1 — Free navigation</option>
           <option value="3">3 — Infrared guidance</option>
-          <option value="4">4 — Magnetic-stripe guidance</option>
+          <option value="4">4 — Magnetic strip guidance</option>
+          <option value="5">5 — QR code navigation</option>
+          <option value="6">6 — Rail guided</option>
         </select>
       </div>
       </div>
       <div class="stat-line" id="pathSelPatternSourceStat" hidden><span>Patterned from</span><b id="pathSelPatternSourceLabel" class="mono"></b></div>
       <div class="stat-line" id="pathSelPatternTargetCountStat" hidden><span>Pattern targets</span><b id="pathSelPatternTargetCount" class="mono"></b></div>
       <div class="tool-hint" id="pathSelPatternHint" hidden style="margin-top:4px;">Edit with the Pattern tool.</div>
+      <button class="btn" id="btnPathProps" style="width:100%; margin-top:6px;">Path properties… <span id="pathPropsCount" class="mono"></span></button>
       <button class="btn" id="btnSplitPath" style="width:100%; margin-top:6px;">Split into two one-way paths</button>
       <button class="btn danger" id="btnDeletePath" style="width:100%; margin-top:6px;">Delete path</button>
       <button class="btn danger" id="btnDeletePathFwd" style="width:100%; margin-top:6px;">Delete forward only</button>
@@ -1991,6 +2047,18 @@ window.smapClassicLook = (function(){
         <label class="show-row" title="Origin (0, 0)"><input type="checkbox" id="showOrigin"><span class="show-swatch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="6"></circle><path d="M12 2v4M12 18v4M2 12h4M18 12h4" stroke-linecap="round"></path></svg></span><span class="show-row-label">Origin (0, 0)</span></label>
       </div>
       <button class="btn" id="btnCenterOrigin" style="width:100%; margin-top:10px;">Center view on 0, 0</button>
+    </div>
+    <div class="footprint-modal-backdrop" id="pathPropsBackdrop" hidden>
+      <div class="footprint-modal pp-modal" role="dialog" aria-labelledby="ppTitle">
+        <div class="pp-hd"><b id="ppTitle">Path properties</b><button type="button" class="pp-x" id="btnPathPropsClose" title="Close (Esc)">✕</button></div>
+        <div class="pp-tools">
+          <div class="pp-seg" id="ppSeg"><button type="button" data-dir="both" class="on">Both</button><button type="button" data-dir="fwd" id="ppSegFwd">A→B</button><button type="button" data-dir="bwd" id="ppSegBwd">B→A</button></div>
+          <input type="text" class="pp-search" id="ppSearch" placeholder="Search properties…" autocomplete="off">
+          <label class="pp-chk"><input type="checkbox" id="ppShowAll"> Show all</label>
+        </div>
+        <div class="pp-list" id="ppList"></div>
+        <div class="pp-ft"><span id="ppSum"></span><button type="button" id="btnPathPropsClear">Untick all</button></div>
+      </div>
     </div>
     <div class="footprint-modal-backdrop" id="footprintModalBackdrop" hidden>
       <div class="footprint-modal">
@@ -3937,6 +4005,74 @@ function setIntProperty(item, key, val){
   try{ prop.value = btoa(String(val)); }catch(e){}
 }
 
+
+// ---------------- path properties (RoboShop's optional per-path settings) ----------------
+// The 52 "checkable" path properties from RoboShop's own definition file
+// (RoboshopPro/appInfo/setting/RobomapProperty.json, "bezier"): key, type,
+// default, unit, limits, a short label and RoboShop's full English text. A
+// path only stores the ones that are ticked, exactly like RoboShop. `ex` marks
+// the ones shown by default (the set used on a real RoboShop path); `rad` marks
+// rotation speeds RoboShop shows in degrees but stores in radians (60 deg/s is
+// stored as 1.0471975511965976 -- confirmed against a RoboShop-made map).
+const PATH_PROPS = [{"k":"mainroad","t":"json","d":"","u":"m/s","n":"Main road","full":"Main Road"},{"k":"maxspeed","t":"double","d":0.5,"u":"m/s","n":"Max speed","full":"Max speed","min":0,"max":5,"step":0.1,"ex":1},{"k":"maxacc","t":"double","d":0.3,"u":"m/s²","n":"Max accel","full":"Max acc","min":0,"max":5,"step":0.1,"ex":1},{"k":"maxdec","t":"double","d":0.3,"u":"m/s²","n":"Max decel","full":"Max dec","min":0,"max":5,"step":0.1,"ex":1},{"k":"maxrot","t":"double","d":60,"u":"°/s","n":"Max rotation","full":"Max rot","min":0,"max":360,"step":1,"ex":1,"rad":1},{"k":"maxrotacc","t":"double","d":45,"u":"°/s²","n":"Max rot accel","full":"Max rot acc","min":0,"max":360,"step":1,"ex":1,"rad":1},{"k":"maxrotdec","t":"double","d":45,"u":"°/s²","n":"Max rot decel","full":"Max rot dec","min":0,"max":360,"step":1,"ex":1,"rad":1},{"k":"ultrasonic","t":"bool","d":false,"u":"","n":"Ultrasonic","full":"Using ultrasonic"},{"k":"laser","t":"bool","d":false,"u":"","n":"Laser stop","full":"Whether to turn on the laser stop"},{"k":"fallingdown","t":"bool","d":false,"u":"","n":"Fall protection","full":"Using fallingdown"},{"k":"infrared","t":"bool","d":false,"u":"","n":"Infrared","full":"Using infrared"},{"k":"virtualLaser","t":"bool","d":false,"u":"","n":"Virtual laser","full":"Whether to turn on the virtual laser"},{"k":"3DCameraHole","t":"bool","d":false,"u":"","n":"3D camera: holes","full":"Using 3D camera hole detection"},{"k":"3DCameraObstacle","t":"bool","d":false,"u":"","n":"3D camera: obstacles","full":"Using 3D camera obstacle detection"},{"k":"collisionGroupId","t":"int","d":0,"u":"","n":"Collision group","full":"Collision GroupId","min":0,"max":99999,"step":1},{"k":"forbidLaserGroupId","t":"int","d":0,"u":"","n":"Disabled laser group","full":"forbidden Laser GroupId","min":0,"max":99999,"step":1},{"k":"forbidDNodeGroupId","t":"int","d":0,"u":"","n":"Disabled distance sensors","full":"forbidden DistanceNode GroupId","min":0,"max":99999,"step":1},{"k":"reachdist","t":"double","d":0.1,"u":"m","n":"Arrival distance","full":"Distance accuracy","min":0,"max":99,"step":0.01},{"k":"reachangle","t":"double","d":0.5,"u":"°","n":"Arrival angle","full":"Angle accuracy","min":0,"max":180,"step":1},{"k":"width","t":"double","d":4.0,"u":"m","n":"Path width","full":"Path width","min":0,"max":10,"step":1.0,"ex":1},{"k":"relaxGoalReachDist","t":"double","d":0.3,"u":"m","n":"Relaxed arrival dist","full":"Relax Goal Reach Distance","min":0,"max":10,"step":1.0},{"k":"length","t":"double","d":0.0,"u":"m","n":"Length (weight)","full":"Curve length(weight)","min":0,"max":99999,"step":0.01},{"k":"holdDir","t":"double","d":999,"u":"deg","n":"Hold heading","full":"The robot remains in a fixed direction on this line(Only valid for omni robot)","min":-999,"max":999,"step":1},{"k":"forbiddenRotAngle","t":"double","d":999,"u":"deg","n":"No-rotation angle","full":"Forbidden rotation Angle","min":-999,"max":999,"step":0.1},{"k":"StopAcc","t":"double","d":2,"u":"m/s²","n":"Obstacle stop decel","full":"Decelerate when encountering obstacles","min":0.01,"max":180,"step":0.1,"ex":1},{"k":"loadStopAcc","t":"double","d":2,"u":"m/s²","n":"Load: obstacle stop decel","full":"Decelerate when encountering obstacles with goods","min":0.01,"max":180,"step":0.1,"ex":1},{"k":"EmergencyStopDist","t":"double","d":0.3,"u":"m","n":"Emergency stop dist","full":"Emergency Stop distance when encountering obstacles","min":0.01,"max":1,"step":0.1},{"k":"goodsDir","t":"double","d":999,"u":"deg","n":"Goods heading","full":"The robot remains in a fixed direction on this line(Only valid for the robot with spin motor)","min":-999,"max":999,"step":1},{"k":"obsStopDist","t":"double","d":0,"u":"m","n":"Obstacle stop dist","full":"Stop distance when encountering obstacles","min":0,"max":999,"step":0.1,"ex":1},{"k":"obsDecDist","t":"double","d":0,"u":"m","n":"Obstacle slow-down dist","full":"Deceleration distance when encountering obstacles","min":0,"max":999,"step":0.1,"ex":1},{"k":"obsExpansion","t":"double","d":0,"u":"m","n":"Collision margin","full":"Expansion width of robot collision prediction","min":-100.0,"max":100.0,"step":0.1},{"k":"decObsExpansion","t":"double","d":0,"u":"m","n":"Slow-down margin","full":"Expansion width during robot deceleration collision prediction","min":-100.0,"max":100.0,"step":0.1},{"k":"broken","t":"bool","d":true,"u":"","n":"Closed (maintenance)","full":"Maintenance route, forbidden"},{"k":"parkRequired","t":"bool","d":true,"u":"","n":"Stop at goal","full":"Do you need to stop when you reach the goal"},{"k":"loadMaxSpeed","t":"double","d":0.5,"u":"m/s","n":"Load: max speed","full":"Maximum speed of goods","min":0,"max":5,"step":0.1,"ex":1},{"k":"loadMaxAcc","t":"double","d":0.3,"u":"m/s²","n":"Load: max accel","full":"Maximum acceleration of the cargo","min":0,"max":5,"step":0.1,"ex":1},{"k":"loadMaxDec","t":"double","d":0.3,"u":"m/s²","n":"Load: max decel","full":"Maximum speed of cargo","min":0,"max":5,"step":0.1,"ex":1},{"k":"loadMaxRot","t":"double","d":60,"u":"°/s","n":"Load: max rotation","full":"Maximum rotation speed of the cargo","min":0,"max":360,"step":1,"ex":1,"rad":1},{"k":"loadMaxRotAcc","t":"double","d":45,"u":"°/s²","n":"Load: max rot accel","full":"Maximum rotational acceleration of the cargo","min":0,"max":360,"step":1,"ex":1,"rad":1},{"k":"loadMaxRotDec","t":"double","d":45,"u":"°/s²","n":"Load: max rot decel","full":"Maximum rotation deceleration of the cargo","min":0,"max":360,"step":1,"ex":1,"rad":1},{"k":"loadObsStopDist","t":"double","d":0,"u":"m","n":"Load: obstacle stop dist","full":"The distance of the obstacle when the goods encounter obstacles","min":0,"max":999,"step":0.1,"ex":1},{"k":"loadObsDecDist","t":"double","d":0,"u":"m","n":"Load: obstacle slow-down dist","full":"Early deceleration distance when goods encounter obstacles","min":0,"max":999,"step":0.1,"ex":1},{"k":"goAngle","t":"double","d":0,"u":"degree","n":"Start angle accuracy","full":"Starting angle accuracy","min":0.1,"max":999,"step":0.1},{"k":"loadObsExpansion","t":"double","d":0,"u":"m","n":"Load: collision margin","full":"Expansion width when there is a collision prediction of a cargo robot","min":-100.0,"max":100.0,"step":0.1},{"k":"loadDecObsExpansion","t":"double","d":0,"u":"m","n":"Load: slow-down margin","full":"Expansion width when a cargo robot is decelerating and collision prediction","min":0,"max":999,"step":0.1},{"k":"collisionPointThreshold","t":"int","d":0,"u":"","n":"Laser point threshold","full":"Collision detection laser point threshold","min":1,"max":999,"step":1},{"k":"collisionPointThresholdCamera","t":"int","d":0,"u":"","n":"Camera point threshold","full":"Collision detection camera point threshold","min":1,"max":999,"step":1},{"k":"targetObsDist","t":"double","d":0,"u":"m","n":"Extra detection dist","full":"The extra distance of detection extension beyond the obstacle at the end point","min":0,"max":999,"step":0.1},{"k":"goodsCollision","t":"bool","d":true,"u":"","n":"Goods collision check","full":"Whether to turn on the goods coliision check"},{"k":"soundName","t":"string","d":"","u":"","n":"Sound","full":"Music Name"},{"k":"userDefine","t":"json","d":"","u":"","n":"User define","full":"User define"},{"k":"M4define","t":"json","d":"","u":"","n":"M4 define","full":"User M4 define"}];
+const PATH_PROP_INDEX = new Map(PATH_PROPS.map((d,i)=>[d.k, i]));
+// RoboShop writes each property's `value` as the base64 of the number printed
+// with 6 significant digits (1.0471975... -> "1.0472", 0.785398... -> "0.785398").
+function pathPropNumText(v){ return String(Number(Number(v).toPrecision(6))); }
+function pathPropDisplay(def, prop){
+  if(!prop) return undefined;
+  if(def.t==='bool') return typeof prop.boolValue==='boolean' ? prop.boolValue : (prop.value ? (()=>{ try{ return atob(prop.value)==='true'; }catch(e){ return false; } })() : false);
+  if(def.t==='string' || def.t==='json'){
+    if(typeof prop.stringValue==='string') return prop.stringValue;
+    try{ return prop.value ? b64DecodeUtf8(prop.value) : ''; }catch(e){ return ''; }
+  }
+  let n = def.t==='int' ? prop.int32Value : prop.doubleValue;
+  if(typeof n!=='number'){ try{ n = parseFloat(atob(prop.value||'')); }catch(e){ n = NaN; } }
+  if(!isFinite(n)) n = 0;
+  if(def.rad) n = n*180/Math.PI;
+  return Math.round(n*1e6)/1e6;
+}
+function makePathProp(def, displayValue){
+  if(def.t==='bool'){ const b = !!displayValue; return {key:def.k, type:'bool', value:btoa(String(b)), boolValue:b}; }
+  if(def.t==='string' || def.t==='json'){ const str = displayValue==null ? '' : String(displayValue); return {key:def.k, type:def.t, value:b64EncodeUtf8(str), stringValue:str}; }
+  let n = Number(displayValue); if(!isFinite(n)) n = Number(def.d)||0;
+  if(def.t==='int'){ n = Math.round(n); return {key:def.k, type:'int', value:btoa(String(n)), int32Value:n}; }
+  if(def.rad) n = n*Math.PI/180;
+  return {key:def.k, type:'double', value:btoa(pathPropNumText(n)), doubleValue:n};
+}
+function findPathProp(curve, key){ return (curve && Array.isArray(curve.property)) ? curve.property.find(p=>p && p.key===key) : null; }
+// Puts the known path properties back in RoboShop's order after the others
+// (direction, movestyle, anything unknown), which keep their own order.
+function orderPathProps(curve){
+  const others = curve.property.filter(p=>!(p && PATH_PROP_INDEX.has(p.key)));
+  const known = curve.property.filter(p=>p && PATH_PROP_INDEX.has(p.key)).sort((a,b)=>PATH_PROP_INDEX.get(a.key)-PATH_PROP_INDEX.get(b.key));
+  curve.property = others.concat(known);
+}
+function setPathProp(curve, def, displayValue){
+  if(!Array.isArray(curve.property)) curve.property = [];
+  const prop = makePathProp(def, displayValue);
+  const i = curve.property.findIndex(p=>p && p.key===def.k);
+  if(i>=0) curve.property[i] = prop; else { curve.property.push(prop); orderPathProps(curve); }
+}
+function removePathProp(curve, key){
+  if(!curve || !Array.isArray(curve.property)) return;
+  curve.property = curve.property.filter(p=>!(p && p.key===key));
+}
+function countPathProps(curve){ return (curve && Array.isArray(curve.property)) ? curve.property.filter(p=>p && PATH_PROP_INDEX.has(p.key)).length : 0; }
+// Copies (replaces) every known path property from one curve to another --
+// used wherever a path is generated or rebuilt from another one, so the
+// settings are never dropped. direction/movestyle are handled by the callers.
+function copyPathProps(src, dst){
+  if(!src || !dst) return;
+  if(!Array.isArray(dst.property)) dst.property = [];
+  const want = (src.property||[]).filter(p=>p && PATH_PROP_INDEX.has(p.key));
+  const cur = dst.property.filter(p=>p && PATH_PROP_INDEX.has(p.key));
+  if(JSON.stringify(want)===JSON.stringify(cur)) return;
+  dst.property = dst.property.filter(p=>!(p && PATH_PROP_INDEX.has(p.key))).concat(want.map(p=>JSON.parse(JSON.stringify(p))));
+}
+function pathPropsSnapshot(curve){ return (curve && Array.isArray(curve.property)) ? curve.property.filter(p=>p && PATH_PROP_INDEX.has(p.key)).map(p=>JSON.parse(JSON.stringify(p))) : []; }
+function applyPathPropsSnapshot(curve, snap){ if(curve && snap && snap.length) copyPathProps({property:snap}, curve); }
+
 const pathSection = document.getElementById('pathSection');
 const pathNameEl = document.getElementById('pathName');
 const pathConnBoth = document.getElementById('pathConnBoth');
@@ -4041,6 +4177,8 @@ function renderPathPanel(){
     populateDirectionSelect(pathBwdMovestyle, getIntProperty(backward, 'movestyle', 0));
     pathBwdDirection.disabled = pathBwdMovestyle.disabled = disabled;
   }
+  const ppN = Math.max(countPathProps(forward), countPathProps(backward));
+  document.getElementById('pathPropsCount').textContent = ppN ? '('+ppN+' set)' : '';
   btnSplitPath.hidden = !(forward && backward && linked);
   btnSplitPath.disabled = disabled;
   const isSplitPair = !!(forward && backward && !linked);
@@ -4088,6 +4226,119 @@ pathBwdMovestyle.addEventListener('change', ()=>{
   setIntProperty(sel.backward, 'movestyle', parseInt(pathBwdMovestyle.value,10)||0);
   scheduleAutosave(); requestDraw();
 });
+
+// ---- Path properties pop-up: one path (both directions or one of them), or
+// every path in a group selection at once (like RoboShop's "Modify line
+// properties in batches"). Changes apply immediately and are undoable.
+const pathPropsBackdrop = document.getElementById('pathPropsBackdrop');
+const ppList = document.getElementById('ppList'), ppSearch = document.getElementById('ppSearch'), ppShowAll = document.getElementById('ppShowAll');
+const ppSeg = document.getElementById('ppSeg');
+let ppCtx = null;   // {mode:'single'|'batch', dir:'both'|'fwd'|'bwd'}
+function ppTargets(){
+  if(!ppCtx) return [];
+  const out = [];
+  if(ppCtx.mode==='single'){
+    const sel = getSelectedPath(); if(!sel) return [];
+    if(ppCtx.dir!=='bwd' && sel.forward) out.push({layer:sel.layer, curve:sel.forward});
+    if(ppCtx.dir!=='fwd' && sel.backward) out.push({layer:sel.layer, curve:sel.backward});
+  } else {
+    const seen = new Set();
+    for(const ref of state.groupSelection){
+      if(ref.kind!=='path') continue;
+      const layer = getLayer(ref.layerId); if(!layer) continue;
+      for(const c of [findCurveByEndpoints(layer, ref.nameA, ref.nameB), findCurveByEndpoints(layer, ref.nameB, ref.nameA)]){
+        if(c && !seen.has(c)){ seen.add(c); out.push({layer, curve:c}); }
+      }
+    }
+  }
+  return out;
+}
+function renderPathPropsPopup(){
+  if(!ppCtx || pathPropsBackdrop.hidden) return;
+  const targets = ppTargets();
+  if(!targets.length){ closePathPropsPopup(); return; }
+  const editable = targets.every(t=>t.layer.visible);
+  if(ppCtx.mode==='single'){
+    const sel = getSelectedPath();
+    const two = !!(sel.forward && sel.backward);
+    ppSeg.hidden = !two;
+    if(two){
+      document.getElementById('ppSegFwd').textContent = sel.forward.startPos.instanceName+'→'+sel.forward.endPos.instanceName;
+      document.getElementById('ppSegBwd').textContent = sel.backward.startPos.instanceName+'→'+sel.backward.endPos.instanceName;
+    }
+    [...ppSeg.children].forEach(b=>b.classList.toggle('on', b.dataset.dir===ppCtx.dir));
+    const c = sel.forward || sel.backward;
+    document.getElementById('ppTitle').textContent = 'Path properties · '+c.startPos.instanceName+(two?' ⇄ ':' → ')+c.endPos.instanceName;
+  } else {
+    ppSeg.hidden = true;
+    const n = new Set(state.groupSelection.filter(r=>r.kind==='path').map(r=>r.layerId+'|'+[r.nameA,r.nameB].sort().join('|'))).size;
+    document.getElementById('ppTitle').textContent = 'Path properties · '+n+' selected path'+(n===1?'':'s');
+  }
+  const q = ppSearch.value.trim().toLowerCase();
+  const esc = v=>String(v).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  let setCount = 0;
+  const rows = [];
+  PATH_PROPS.forEach((def, i)=>{
+    const vals = targets.map(t=>pathPropDisplay(def, findPathProp(t.curve, def.k)));
+    const have = vals.filter(v=>v!==undefined);
+    const all = have.length===targets.length, some = have.length>0;
+    if(all) setCount++;
+    const match = !q || (def.k+' '+def.n+' '+def.full).toLowerCase().includes(q);
+    if(!match) return;
+    if(!(q || ppShowAll.checked || def.ex || some)) return;
+    const same = have.length && have.every(v=>JSON.stringify(v)===JSON.stringify(have[0]));
+    const shown = same ? have[0] : (some ? null : (def.t==='bool' ? !!def.d : def.d));
+    const dis = editable ? '' : ' disabled';
+    let input;
+    if(def.t==='bool') input = `<input type="checkbox" class="pp-v pp-vb" data-i="${i}"${shown?' checked':''}${dis}>`;
+    else if(def.t==='string' || def.t==='json') input = `<input type="text" class="pp-v" data-i="${i}" value="${shown==null?'':esc(shown)}"${shown==null?' placeholder="mixed"':''}${dis}>`;
+    else input = `<input type="number" class="pp-v" data-i="${i}" value="${shown==null?'':esc(shown)}"${shown==null?' placeholder="mixed"':''}${def.min!=null?` min="${def.min}"`:''}${def.max!=null?` max="${def.max}"`:''}${def.step!=null?` step="${def.step}"`:' step="any"'}${dis}>`;
+    rows.push(`<div class="pp-row${all?'':' off'}"><input type="checkbox" class="pp-t" data-i="${i}"${all?' checked':''}${some&&!all?' data-mixed="1"':''}${dis}><span class="pp-n" title="${esc(def.k)} — ${esc(def.full)}">${esc(def.n)}<small>${esc(def.k)}</small></span>${input}<span class="pp-u">${esc(def.u)}</span></div>`);
+  });
+  ppList.innerHTML = rows.length ? rows.join('') : '<div class="pp-empty">No property matches.</div>';
+  ppList.querySelectorAll('.pp-t[data-mixed]').forEach(el=>{ el.indeterminate = true; });
+  document.getElementById('ppSum').textContent = setCount+' set · '+rows.length+' shown of '+PATH_PROPS.length;
+  document.getElementById('btnPathPropsClear').disabled = !editable;
+}
+function openPathPropsPopup(mode){
+  ppCtx = {mode, dir:'both'};
+  ppSearch.value = '';
+  pathPropsBackdrop.hidden = false;
+  renderPathPropsPopup();
+}
+function closePathPropsPopup(){ pathPropsBackdrop.hidden = true; ppCtx = null; }
+function ppMutate(fn){
+  const targets = ppTargets();
+  if(!targets.length || !targets.every(t=>t.layer.visible)) return;
+  const layers = [...new Set(targets.map(t=>t.layer))];
+  layers.forEach(l=>pushUndo(l));
+  targets.forEach(t=>fn(t.curve));
+  scheduleAutosave(); requestDraw(); renderPathPanel(); renderPathPropsPopup();
+}
+ppList.addEventListener('change', e=>{
+  const i = e.target.dataset.i; if(i==null) return;
+  const def = PATH_PROPS[+i];
+  const row = e.target.closest('.pp-row');
+  const valEl = row && row.querySelector('.pp-v');
+  const readVal = ()=> def.t==='bool' ? valEl.checked : (valEl.value==='' ? (def.t==='string'||def.t==='json' ? '' : def.d) : valEl.value);
+  if(e.target.classList.contains('pp-t')){
+    if(e.target.checked) ppMutate(c=>setPathProp(c, def, readVal()));
+    else ppMutate(c=>removePathProp(c, def.k));
+  } else {
+    if(def.t!=='bool' && def.t!=='string' && def.t!=='json' && valEl.value==='') return;
+    ppMutate(c=>setPathProp(c, def, readVal()));
+  }
+});
+ppList.addEventListener('keydown', e=>{ if(e.key==='Enter' && e.target.classList && e.target.classList.contains('pp-v')){ e.preventDefault(); e.target.blur(); } });
+ppSearch.addEventListener('input', renderPathPropsPopup);
+ppShowAll.addEventListener('change', renderPathPropsPopup);
+ppSeg.addEventListener('click', e=>{ const b = e.target.closest('button[data-dir]'); if(!b || !ppCtx) return; ppCtx.dir = b.dataset.dir; renderPathPropsPopup(); });
+document.getElementById('btnPathPropsClear').addEventListener('click', ()=>ppMutate(c=>{ if(Array.isArray(c.property)) c.property = c.property.filter(p=>!(p && PATH_PROP_INDEX.has(p.key))); }));
+document.getElementById('btnPathPropsClose').addEventListener('click', closePathPropsPopup);
+pathPropsBackdrop.addEventListener('click', e=>{ if(e.target===pathPropsBackdrop) closePathPropsPopup(); });
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' && !pathPropsBackdrop.hidden){ e.stopPropagation(); closePathPropsPopup(); } }, true);
+document.getElementById('btnPathProps').addEventListener('click', ()=>{ if(getSelectedPath()) openPathPropsPopup('single'); });
+document.getElementById('btnGroupPathProps').addEventListener('click', ()=>{ if(state.groupSelection.some(r=>r.kind==='path')) openPathPropsPopup('batch'); });
 function pathConnectionModeOf(sel){
   if(sel.forward && sel.backward) return 'both';
   return sel.forward ? 'forward' : 'backward';
@@ -8570,6 +8821,7 @@ function createMirroredPath(layer, curve){
     property:[{key:'direction', ...intProp(0)}, {key:'movestyle', ...intProp(getIntProperty(curve,'movestyle',0))}],
     __unsplit:false,
   };
+  copyPathProps(curve, mirrored);
   if(!layer.extra) layer.extra = {};
   if(!Array.isArray(layer.extra.advancedCurveList)) layer.extra.advancedCurveList = [];
   layer.extra.advancedCurveList.push(mirrored);
@@ -10216,6 +10468,15 @@ function syncPatternPaths(pat, layer){
       return wantedKeys.has(a+'\u0000'+b);
     });
   }
+  // New paths copy the path properties of the pattern's existing paths (one
+  // template per direction), so growing a connected pattern keeps them.
+  let fwdTemplate = null, bwdTemplate = null;
+  const newPatternCurves = new Set();
+  for(const chain of chains){ for(let i=1;i<chain.length;i++){
+    const f = findCurveByEndpoints(layer, chain[i-1], chain[i]), r = findCurveByEndpoints(layer, chain[i], chain[i-1]);
+    if(!fwdTemplate && f && f.__patternPathId===pat.id && countPathProps(f)) fwdTemplate = f;
+    if(!bwdTemplate && r && r.__patternPathId===pat.id && countPathProps(r)) bwdTemplate = r;
+  } }
   const fwdDir = pat.connectFwdDir||0, bwdDir = pat.connectBwdDir||0;
   for(const chain of chains){
   for(let i=1;i<chain.length;i++){
@@ -10225,14 +10486,16 @@ function syncPatternPaths(pat, layer){
     if(wantFwd && wantBwd && !fwdCurve && !bwdCurve){
       fwdCurve = createBidirPath(layer, a, b);
       if(fwdCurve){
-        fwdCurve.__patternPathId = pat.id;
+        fwdCurve.__patternPathId = pat.id; newPatternCurves.add(fwdCurve);
         bwdCurve = findCurveByEndpoints(layer, b, a);
-        if(bwdCurve) bwdCurve.__patternPathId = pat.id;
+        if(bwdCurve){ bwdCurve.__patternPathId = pat.id; newPatternCurves.add(bwdCurve); }
       }
     } else {
-      if(wantFwd && !fwdCurve){ fwdCurve = createOneWayPath(layer, a, b); if(fwdCurve) fwdCurve.__patternPathId = pat.id; }
-      if(wantBwd && !bwdCurve){ bwdCurve = createOneWayPath(layer, b, a); if(bwdCurve) bwdCurve.__patternPathId = pat.id; }
+      if(wantFwd && !fwdCurve){ fwdCurve = createOneWayPath(layer, a, b); if(fwdCurve){ fwdCurve.__patternPathId = pat.id; newPatternCurves.add(fwdCurve); } }
+      if(wantBwd && !bwdCurve){ bwdCurve = createOneWayPath(layer, b, a); if(bwdCurve){ bwdCurve.__patternPathId = pat.id; newPatternCurves.add(bwdCurve); } }
     }
+    if(fwdTemplate && newPatternCurves.has(fwdCurve)) copyPathProps(fwdTemplate, fwdCurve);
+    if(bwdTemplate && newPatternCurves.has(bwdCurve)) copyPathProps(bwdTemplate, bwdCurve);
     if(wantFwd && fwdCurve && fwdCurve.__patternPathId===pat.id) setIntProperty(fwdCurve, 'direction', fwdDir);
     if(wantBwd && bwdCurve && bwdCurve.__patternPathId===pat.id) setIntProperty(bwdCurve, 'direction', bwdDir);
   }
@@ -10527,6 +10790,15 @@ function syncGridPaths(grid, layer){
       return wantedKeys.has(a+'\u0000'+b);
     });
   }
+  // New paths copy the path properties of the pattern's existing paths (one
+  // template per direction), so growing a connected pattern keeps them.
+  let fwdTemplate = null, bwdTemplate = null;
+  const newPatternCurves = new Set();
+  for(const chain of chains){ for(let i=1;i<chain.length;i++){
+    const f = findCurveByEndpoints(layer, chain[i-1], chain[i]), r = findCurveByEndpoints(layer, chain[i], chain[i-1]);
+    if(!fwdTemplate && f && f.__gridPathId===grid.id && countPathProps(f)) fwdTemplate = f;
+    if(!bwdTemplate && r && r.__gridPathId===grid.id && countPathProps(r)) bwdTemplate = r;
+  } }
   const fwdDir = grid.connectFwdDir||0, bwdDir = grid.connectBwdDir||0;
   for(const chain of chains){
     for(let i=1;i<chain.length;i++){
@@ -10536,14 +10808,16 @@ function syncGridPaths(grid, layer){
       if(wantFwd && wantBwd && !fwdCurve && !bwdCurve){
         fwdCurve = createBidirPath(layer, a, b);
         if(fwdCurve){
-          fwdCurve.__gridPathId = grid.id;
+          fwdCurve.__gridPathId = grid.id; newPatternCurves.add(fwdCurve);
           bwdCurve = findCurveByEndpoints(layer, b, a);
-          if(bwdCurve) bwdCurve.__gridPathId = grid.id;
+          if(bwdCurve){ bwdCurve.__gridPathId = grid.id; newPatternCurves.add(bwdCurve); }
         }
       } else {
-        if(wantFwd && !fwdCurve){ fwdCurve = createOneWayPath(layer, a, b); if(fwdCurve) fwdCurve.__gridPathId = grid.id; }
-        if(wantBwd && !bwdCurve){ bwdCurve = createOneWayPath(layer, b, a); if(bwdCurve) bwdCurve.__gridPathId = grid.id; }
+        if(wantFwd && !fwdCurve){ fwdCurve = createOneWayPath(layer, a, b); if(fwdCurve){ fwdCurve.__gridPathId = grid.id; newPatternCurves.add(fwdCurve); } }
+        if(wantBwd && !bwdCurve){ bwdCurve = createOneWayPath(layer, b, a); if(bwdCurve){ bwdCurve.__gridPathId = grid.id; newPatternCurves.add(bwdCurve); } }
       }
+      if(fwdTemplate && newPatternCurves.has(fwdCurve)) copyPathProps(fwdTemplate, fwdCurve);
+      if(bwdTemplate && newPatternCurves.has(bwdCurve)) copyPathProps(bwdTemplate, bwdCurve);
       if(wantFwd && fwdCurve && fwdCurve.__gridPathId===grid.id) setIntProperty(fwdCurve, 'direction', fwdDir);
       if(wantBwd && bwdCurve && bwdCurve.__gridPathId===grid.id) setIntProperty(bwdCurve, 'direction', bwdDir);
     }
@@ -10738,12 +11012,14 @@ function resolvePathPatterns(){
       if(srcFwd && tgtFwd){
         setIntProperty(tgtFwd, 'direction', getIntProperty(srcFwd, 'direction', 0));
         setIntProperty(tgtFwd, 'movestyle', getIntProperty(srcFwd, 'movestyle', 0));
+        copyPathProps(srcFwd, tgtFwd);
         copyCurveShapeLeg(srcFwd, tgtFwd, '__cpAnchor1', 'controlPos1', t.nameA);
         copyCurveShapeLeg(srcFwd, tgtFwd, '__cpAnchor2', 'controlPos2', t.nameB);
       }
       if(srcBwd && tgtBwd){
         setIntProperty(tgtBwd, 'direction', getIntProperty(srcBwd, 'direction', 0));
         setIntProperty(tgtBwd, 'movestyle', getIntProperty(srcBwd, 'movestyle', 0));
+        copyPathProps(srcBwd, tgtBwd);
         copyCurveShapeLeg(srcBwd, tgtBwd, '__cpAnchor1', 'controlPos1', t.nameB);
         copyCurveShapeLeg(srcBwd, tgtBwd, '__cpAnchor2', 'controlPos2', t.nameA);
       }
@@ -10762,6 +11038,7 @@ function resolvePathPatterns(){
         if(src && tgt){
           setIntProperty(tgt, 'direction', getIntProperty(src, 'direction', 0));
           setIntProperty(tgt, 'movestyle', getIntProperty(src, 'movestyle', 0));
+          copyPathProps(src, tgt);
           copyCurveShapeLeg(src, tgt, '__cpAnchor1', 'controlPos1', tgt.startPos.instanceName);
           copyCurveShapeLeg(src, tgt, '__cpAnchor2', 'controlPos2', tgt.endPos.instanceName);
         }
@@ -11389,7 +11666,7 @@ function captureGroupOtherMembers(layer, rigidGroupId, connectorName){
     const fwdCurve = findCurveByEndpoints(layer, a, b), bwdCurve = findCurveByEndpoints(layer, b, a);
     if(!fwdCurve && !bwdCurve) continue;
     curvePairs.push({a, b,
-      fwd: !!fwdCurve, fwdDir: fwdCurve?getIntProperty(fwdCurve,'direction',0):0, fwdMs: fwdCurve?getIntProperty(fwdCurve,'movestyle',0):0,
+      fwd: !!fwdCurve, fwdDir: fwdCurve?getIntProperty(fwdCurve,'direction',0):0, fwdMs: fwdCurve?getIntProperty(fwdCurve,'movestyle',0):0, fwdProps: pathPropsSnapshot(fwdCurve), bwdProps: pathPropsSnapshot(bwdCurve),
       bwd: !!bwdCurve, bwdDir: bwdCurve?getIntProperty(bwdCurve,'direction',0):0, bwdMs: bwdCurve?getIntProperty(bwdCurve,'movestyle',0):0});
   }
   return {names, curvePairs};
@@ -11413,13 +11690,13 @@ function cloneGroupOtherMembers(layer, groupOtherSeedNames, groupCurvePairs, con
     if(pair.fwd && pair.bwd){
       const fwd = createBidirPath(layer, a, b);
       if(fwd){
-        setIntProperty(fwd, 'direction', pair.fwdDir); setIntProperty(fwd, 'movestyle', pair.fwdMs);
+        setIntProperty(fwd, 'direction', pair.fwdDir); setIntProperty(fwd, 'movestyle', pair.fwdMs); applyPathPropsSnapshot(fwd, pair.fwdProps);
         const bwd = findCurveByEndpoints(layer, b, a);
-        if(bwd){ setIntProperty(bwd, 'direction', pair.bwdDir); setIntProperty(bwd, 'movestyle', pair.bwdMs); }
+        if(bwd){ setIntProperty(bwd, 'direction', pair.bwdDir); setIntProperty(bwd, 'movestyle', pair.bwdMs); applyPathPropsSnapshot(bwd, pair.bwdProps); }
       }
     } else {
-      if(pair.fwd){ const c = createOneWayPath(layer, a, b); if(c){ setIntProperty(c,'direction',pair.fwdDir); setIntProperty(c,'movestyle',pair.fwdMs); } }
-      if(pair.bwd){ const c = createOneWayPath(layer, b, a); if(c){ setIntProperty(c,'direction',pair.bwdDir); setIntProperty(c,'movestyle',pair.bwdMs); } }
+      if(pair.fwd){ const c = createOneWayPath(layer, a, b); if(c){ setIntProperty(c,'direction',pair.fwdDir); setIntProperty(c,'movestyle',pair.fwdMs); applyPathPropsSnapshot(c, pair.fwdProps); } }
+      if(pair.bwd){ const c = createOneWayPath(layer, b, a); if(c){ setIntProperty(c,'direction',pair.bwdDir); setIntProperty(c,'movestyle',pair.bwdMs); applyPathPropsSnapshot(c, pair.bwdProps); } }
     }
   }
   return otherNames;
@@ -14257,6 +14534,7 @@ function renderGroupSelectResult(){
   groupSelCount.textContent = n;
   btnGroupLock.hidden = btnGroupUnlock.hidden = btnGroupDelete.hidden = btnGroupClear.hidden = btnGroupCopy.hidden = n===0;
   btnGroupGroup.hidden = n<2;
+  document.getElementById('btnGroupPathProps').hidden = !state.groupSelection.some(r=>r.kind==='path');
   btnGroupUngroup.hidden = n===0 || !state.groupSelection.some(ref=>{ const obj=objectForRef(ref); return obj && obj.__rigidGroup; });
   btnGroupPaste.hidden = !selectionClipboard || !selectionClipboard.length;
 }
@@ -14482,6 +14760,7 @@ function pasteSelectionClipboard(){
         if(!newCurve || !oldCurve) return;
         setIntProperty(newCurve, 'direction', getIntProperty(oldCurve, 'direction', 0));
         setIntProperty(newCurve, 'movestyle', getIntProperty(oldCurve, 'movestyle', 0));
+        copyPathProps(oldCurve, newCurve);
         const sp = oldCurve.startPos && oldCurve.startPos.pos, ep = oldCurve.endPos && oldCurve.endPos.pos;
         const ntp0 = newCurve.startPos && newCurve.startPos.pos, ntp1 = newCurve.endPos && newCurve.endPos.pos;
         if(sp && ep && ntp0 && ntp1 && oldCurve.controlPos1) newCurve.controlPos1 = applyChordRelativeControl(ntp0, ntp1, chordRelativeControl(sp, ep, oldCurve.controlPos1));
